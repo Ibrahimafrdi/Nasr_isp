@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
+import 'package:nasr_isp/core/finance/billing_cycle.dart';
 import 'package:nasr_isp/features/installations/data/models/installation_model.dart';
 
 abstract class InstallationRemoteDataSource {
@@ -22,6 +23,57 @@ class InstallationRemoteDataSourceImpl implements InstallationRemoteDataSource {
       : _firestore = firestore ?? FirebaseFirestore.instance;
 
   CollectionReference get _col => _firestore.collection('installations');
+  CollectionReference get _earningsCol =>
+      _firestore.collection('employee_earnings');
+
+  // ---------------------------------------------------------------------------
+  // _syncEarning — called inside a Firestore transaction.
+  // Rule: ALL reads must precede ALL writes (Firestore transaction constraint).
+  //
+  // isCompleted == true  → upsert earning with status 'earned'
+  // isCompleted == false → if doc already exists, set status 'reversed'
+  // ---------------------------------------------------------------------------
+  Future<void> _syncEarning(
+    Transaction transaction,
+    InstallationModel installation, {
+    required bool isCompleted,
+  }) async {
+    final laborCost = installation.laborCost ?? 0.0;
+    final employeeId = installation.assignedEmployeeId;
+
+    // If completing with no cost or no employee, nothing to record.
+    if (isCompleted && (laborCost <= 0 || employeeId == null)) return;
+
+    final earningRef = _earningsCol.doc(installation.id);
+    // READ first (transaction rule)
+    final earningSnap = await transaction.get(earningRef);
+
+    if (isCompleted) {
+      final completedAt = installation.completedAt ?? DateTime.now();
+      final month = BillingCycle.monthKey(completedAt);
+      transaction.set(earningRef, {
+        'employeeId': employeeId,
+        'installationId': installation.id,
+        'customerId': installation.customerId,
+        'customerName': installation.customerName,
+        'amount': laborCost,
+        'month': month,
+        'status': EarningStatus.earned.name,
+        'createdAt': earningSnap.exists
+            ? earningSnap.get('createdAt')
+            : FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: false));
+    } else {
+      // Reversing — only write if doc exists
+      if (earningSnap.exists) {
+        transaction.update(earningRef, {
+          'status': EarningStatus.reversed.name,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+    }
+  }
 
   // Syncs the customer's status/installationCost and decrements inventory
   // stock (with stockOut movement docs) for a job transitioning to
@@ -108,6 +160,7 @@ class InstallationRemoteDataSourceImpl implements InstallationRemoteDataSource {
     if (effectiveInstallation.status == InstallationStatus.completed) {
       await _firestore.runTransaction((transaction) async {
         await _syncCustomerAndInventoryForCompletion(transaction, effectiveInstallation);
+        await _syncEarning(transaction, effectiveInstallation, isCompleted: true);
 
         // Save installation
         final data = effectiveInstallation.toMap();
@@ -208,6 +261,7 @@ class InstallationRemoteDataSourceImpl implements InstallationRemoteDataSource {
     if (isTransitioningToCompleted) {
       await _firestore.runTransaction((transaction) async {
         await _syncCustomerAndInventoryForCompletion(transaction, installation);
+        await _syncEarning(transaction, installation, isCompleted: true);
 
         // Update installation doc
         final data = installation.toMap();
@@ -216,20 +270,54 @@ class InstallationRemoteDataSourceImpl implements InstallationRemoteDataSource {
         transaction.update(docRef, data);
       });
     } else {
-      final data = installation.toMap();
-      data.remove('createdAt'); // keep original createdAt
-      // Keep completedAt if already completed, else set if status completed
-      if (installation.status == InstallationStatus.completed) {
-        data['completedAt'] = currentData['completedAt'] ?? FieldValue.serverTimestamp();
+      // Already completed: re-sync earning if laborCost or assignedEmployeeId
+      // may have changed, or if moving OUT of completed (reversing).
+      final isStillCompleted =
+          installation.status == InstallationStatus.completed;
+      final wasCompleted = currentStatusStr == 'completed';
+
+      if (isStillCompleted || wasCompleted) {
+        await _firestore.runTransaction((transaction) async {
+          // All reads before writes — earningRef read is inside _syncEarning
+          await _syncEarning(
+            transaction,
+            installation,
+            isCompleted: isStillCompleted,
+          );
+          // Write installation doc inside the same transaction
+          final data = installation.toMap();
+          data.remove('createdAt');
+          if (isStillCompleted) {
+            data['completedAt'] =
+                currentData['completedAt'] ?? FieldValue.serverTimestamp();
+          } else {
+            data['completedAt'] = null;
+          }
+          transaction.update(docRef, data);
+        });
       } else {
+        final data = installation.toMap();
+        data.remove('createdAt');
         data['completedAt'] = null;
+        await docRef.update(data);
       }
-      await docRef.update(data);
     }
   }
 
   @override
   Future<void> deleteInstallation(String id) async {
-    await _col.doc(id).delete();
+    // Reverse the earning (if any) before deleting the installation doc.
+    // We do this in a transaction so the earning update is atomic with the delete.
+    await _firestore.runTransaction((transaction) async {
+      final earningRef = _earningsCol.doc(id);
+      final earningSnap = await transaction.get(earningRef); // read first
+      if (earningSnap.exists) {
+        transaction.update(earningRef, {
+          'status': EarningStatus.reversed.name,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      transaction.delete(_col.doc(id));
+    });
   }
 }

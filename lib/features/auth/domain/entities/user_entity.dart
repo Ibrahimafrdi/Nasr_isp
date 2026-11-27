@@ -5,6 +5,7 @@ class UserEntity {
   final String phone;
   final String role;
   final String? profileImage;
+  final String? employeeId;
   final bool isActive;
   final DateTime? createdAt;
 
@@ -15,6 +16,7 @@ class UserEntity {
     required this.phone,
     required this.role,
     this.profileImage,
+    this.employeeId,
     this.isActive = true,
     this.createdAt,
   });

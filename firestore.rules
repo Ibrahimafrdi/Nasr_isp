@@ -61,6 +61,31 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Payroll mirror: base salary per employee.
+    // Admin: full access.
+    // Employee: may read their own payroll doc (matched by employeeId stored
+    // on their users/{uid} doc).
+    match /employee_payroll/{employeeId} {
+      allow read: if isAdmin()
+        || (isSignedIn()
+            && currentUserDoc().get('employeeId', null) == employeeId);
+      allow write: if isAdmin();
+    }
+
+    // Per-installation earning records.
+    // Admin: full read access.
+    // Employee: may read earnings where employeeId matches their own.
+    // Writes come from the app's installation datasource (active user).
+    // No client deletes allowed.
+    match /employee_earnings/{earningId} {
+      allow read: if isAdmin()
+        || (isActiveUser()
+            && resource.data.employeeId
+               == currentUserDoc().get('employeeId', null));
+      allow create, update: if isActiveUser();
+      allow delete: if false;
+    }
+
     // ── Operational collections: any active staff member (admin or
     // employee) can work with them; sensitive actions stay admin-only. ──
     match /customers/{customerId} {

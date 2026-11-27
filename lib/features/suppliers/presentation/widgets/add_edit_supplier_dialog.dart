@@ -195,6 +195,7 @@ class _AddEditSupplierDialogState extends State<AddEditSupplierDialog> {
                 ),
               ),
             ],
+
             AppFormField(
               label: 'Supplier Name',
               controller: _nameController,

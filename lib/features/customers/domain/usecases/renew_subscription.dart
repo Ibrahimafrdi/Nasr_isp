@@ -66,6 +66,8 @@ class RenewSubscription {
     required String method,
     String? notes,
     bool updateMonthlyBill = false,
+    String? newPackageId,
+    double? newMonthlyBill,
   }) async {
     if (amountReceived < 0) {
       throw ArgumentError.value(
@@ -74,7 +76,25 @@ class RenewSubscription {
         'A renewal cannot collect a negative amount',
       );
     }
-    if (customer.monthlyBill <= 0) {
+
+    final packageChanged =
+        newPackageId != null &&
+        newPackageId.isNotEmpty &&
+        newPackageId != customer.packageId;
+    final effectivePackageId = packageChanged ? newPackageId : customer.packageId;
+
+    double effectiveMonthlyBill = newMonthlyBill ?? customer.monthlyBill;
+    if (packageChanged && newMonthlyBill == null) {
+      final packages = await getPackages();
+      for (final pkg in packages) {
+        if (pkg.id == effectivePackageId) {
+          effectiveMonthlyBill = pkg.price;
+          break;
+        }
+      }
+    }
+
+    if (effectiveMonthlyBill <= 0) {
       throw StateError(
         'Customer ${customer.id} has no monthly bill set — assign a package or '
         'a negotiated rate before renewing.',
@@ -83,7 +103,7 @@ class RenewSubscription {
 
     final billingMonth = BillingCycle.monthKey(renewalDate);
     final periodEnd = BillingCycle.addMonths(renewalDate);
-    final packageCost = await _resolvePackageCost(customer.packageId);
+    final packageCost = await _resolvePackageCost(effectivePackageId);
 
     final existing = await paymentRepository.getPaymentByCustomerAndMonth(
       customer.id,
@@ -111,12 +131,14 @@ class RenewSubscription {
         notes: notes,
         paymentDate: renewalDate,
         periodEnd: periodEnd,
-        packageCostAtBilling: existing.packageCostAtBilling ?? packageCost,
+        packageCostAtBilling: packageChanged
+            ? packageCost
+            : (existing.packageCostAtBilling ?? packageCost),
       );
     } else {
-      final billed = amountReceived > customer.monthlyBill
+      final billed = amountReceived > effectiveMonthlyBill
           ? amountReceived
-          : customer.monthlyBill;
+          : effectiveMonthlyBill;
       final isPaidInFull = amountReceived >= billed;
       charge = PaymentEntity(
         // Discarded by the datasource, which assigns a collision-safe
@@ -145,11 +167,20 @@ class RenewSubscription {
       );
     }
 
+    final double? updatedMonthlyBill;
+    if (updateMonthlyBill && amountReceived > effectiveMonthlyBill) {
+      updatedMonthlyBill = amountReceived;
+    } else if (packageChanged ||
+        (newMonthlyBill != null && newMonthlyBill != customer.monthlyBill)) {
+      updatedMonthlyBill = effectiveMonthlyBill;
+    } else {
+      updatedMonthlyBill = null;
+    }
+
     final renewed = customer.copyWith(
       nextDueDate: periodEnd,
-      monthlyBill: (updateMonthlyBill && amountReceived > customer.monthlyBill)
-          ? amountReceived
-          : null,
+      packageId: packageChanged ? effectivePackageId : null,
+      monthlyBill: updatedMonthlyBill,
     );
     await customerRepository.updateCustomerWithPayment(
       customer: renewed,

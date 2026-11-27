@@ -13,9 +13,11 @@ abstract class UserManagementRemoteDataSource {
     String email,
     String password,
     String name,
-    String role,
-  );
+    String role, {
+    String? employeeId,
+  });
   Future<void> updateUserRole(String uid, String role);
+  Future<void> updateUserEmployee(String uid, String? employeeId);
   Future<void> toggleUserStatus(String uid, bool isActive);
 }
 
@@ -41,8 +43,9 @@ class UserManagementRemoteDataSourceImpl
     String email,
     String password,
     String name,
-    String role,
-  ) async {
+    String role, {
+    String? employeeId,
+  }) async {
     // Create the login through the Auth REST API. Unlike
     // createUserWithEmailAndPassword, this never signs the browser in as the
     // new user, so the admin's session stays intact.
@@ -104,6 +107,7 @@ class UserManagementRemoteDataSourceImpl
       email: email.trim(),
       phone: '',
       role: role,
+      employeeId: role == 'employee' ? employeeId : null,
       isActive: true,
       createdAt: DateTime.now(),
     );
@@ -118,7 +122,16 @@ class UserManagementRemoteDataSourceImpl
 
   @override
   Future<void> updateUserRole(String uid, String role) async {
-    await _usersCol.doc(uid).update({'role': role});
+    final updates = <String, dynamic>{'role': role};
+    if (role == 'admin') {
+      updates['employeeId'] = null;
+    }
+    await _usersCol.doc(uid).update(updates);
+  }
+
+  @override
+  Future<void> updateUserEmployee(String uid, String? employeeId) async {
+    await _usersCol.doc(uid).update({'employeeId': employeeId});
   }
 
   @override

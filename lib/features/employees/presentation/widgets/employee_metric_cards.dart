@@ -23,29 +23,42 @@ class EmployeeMetricCards extends StatelessWidget {
 
   Widget _card(String label, String value, {String? note, Color? color}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 12 : 14,
+        vertical: isMobile ? 8 : 10,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: _border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, color: _muted)),
-          const SizedBox(height: 8),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, color: _muted),
+          ),
+          const SizedBox(height: 2),
           Text(
             value,
             style: TextStyle(
-              fontSize: 28,
+              fontSize: 20,
               fontWeight: FontWeight.w700,
               color: color ?? _ink,
             ),
           ),
-          if (note != null) ...[
-            const SizedBox(height: 4),
-            Text(note, style: const TextStyle(fontSize: 12, color: _muted)),
+          if (note != null && !isMobile) ...[
+            const SizedBox(height: 1),
+            Text(
+              note,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, color: _muted),
+            ),
           ],
         ],
       ),
@@ -83,7 +96,7 @@ class EmployeeMetricCards extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, c) {
-        const gap = 16.0;
+        const gap = 10.0;
         final cols = c.maxWidth >= 900 ? 4 : 2;
         final width = (c.maxWidth - gap * (cols - 1)) / cols;
         return Wrap(

@@ -18,13 +18,37 @@ class PackageModel extends PackageEntity {
 
   // ── Parsing helpers ────────────────────────────────────────────────────────
 
-  static ConnectionType _parseConnectionType(dynamic value) {
-    if (value == null) return ConnectionType.wireless;
-    final s = value.toString();
-    return ConnectionType.values.firstWhere(
-      (e) => e.name == s || e.label == s,
-      orElse: () => ConnectionType.wireless,
-    );
+  static ConnectionType _parseConnectionType(dynamic value, [String? name]) {
+    if (value != null) {
+      final s = value.toString().toLowerCase().trim();
+      if (s == 'opticalfibre' ||
+          s == 'optical fibre' ||
+          s == 'optical_fibre' ||
+          s == 'fiber' ||
+          s == 'fibre' ||
+          s == 'optic' ||
+          s == 'ftth') {
+        return ConnectionType.opticalFibre;
+      }
+      if (s == 'wireless' || s == 'wifi') {
+        return ConnectionType.wireless;
+      }
+      for (final e in ConnectionType.values) {
+        if (e.name.toLowerCase() == s || e.label.toLowerCase() == s) {
+          return e;
+        }
+      }
+    }
+    if (name != null) {
+      final n = name.toLowerCase();
+      if (n.contains('fibre') || n.contains('fiber')) {
+        return ConnectionType.opticalFibre;
+      }
+      if (n.contains('wireless')) {
+        return ConnectionType.wireless;
+      }
+    }
+    return ConnectionType.wireless;
   }
 
   static DateTime _parseTimestamp(dynamic value) {
@@ -45,7 +69,10 @@ class PackageModel extends PackageEntity {
       price: (map['price'] as num?)?.toDouble() ?? 0.0,
       // Legacy docs predating buy/sell pricing default to 0 (no cost recorded).
       costPrice: (map['costPrice'] as num?)?.toDouble() ?? 0.0,
-      connectionType: _parseConnectionType(map['connectionType']),
+      connectionType: _parseConnectionType(
+        map['connectionType'],
+        map['name'] as String?,
+      ),
       description: map['description'] as String?,
       // Default to true for legacy docs that don't have this field
       isActive: map.containsKey('isActive') ? (map['isActive'] as bool? ?? true) : true,

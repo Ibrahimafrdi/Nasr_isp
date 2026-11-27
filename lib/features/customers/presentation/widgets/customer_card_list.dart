@@ -10,6 +10,10 @@ import 'package:nasr_isp/shared/widgets/status_badge.dart';
 
 /// Mobile card list for the Customers page.
 ///
+/// Compact cards: the whole card opens the customer, the less-used actions
+/// live in a ⋮ menu (Delete last, in red), and Renew / Remind only appear
+/// on the cards that actually need them.
+///
 /// Pure UI — callbacks are provided by the parent page.
 class CustomerCardList extends StatelessWidget {
   final List<CustomerModel> customers;
@@ -18,7 +22,7 @@ class CustomerCardList extends StatelessWidget {
   /// Resolves a package ID to its display name.
   final String Function(String? packageId) getPackageName;
 
-  /// Called when the user taps "Delete" on a card.
+  /// Called when the user chooses "Delete" from the card menu.
   final void Function(CustomerModel customer) onDelete;
 
   /// Called when the user taps "Renew" on a card whose subscription is
@@ -26,7 +30,7 @@ class CustomerCardList extends StatelessWidget {
   final void Function(CustomerModel customer) onRenew;
   final void Function(CustomerModel customer)? onRemind;
 
-  /// Called when the user taps "Deactivate" / "Reactivate".
+  /// Called when the user chooses "Deactivate" / "Reactivate".
   final void Function(CustomerModel customer) onToggleStatus;
 
   const CustomerCardList({
@@ -48,6 +52,7 @@ class CustomerCardList extends StatelessWidget {
       children: customers
           .map(
             (customer) => _CustomerCard(
+              key: ValueKey(customer.id),
               customer: customer,
               currentUser: currentUser,
               getPackageName: getPackageName,
@@ -63,6 +68,8 @@ class CustomerCardList extends StatelessWidget {
   }
 }
 
+enum _CardAction { view, edit, toggleStatus, delete }
+
 class _CustomerCard extends StatelessWidget {
   final CustomerModel customer;
   final UserModel currentUser;
@@ -74,6 +81,7 @@ class _CustomerCard extends StatelessWidget {
   final DateTime now;
 
   const _CustomerCard({
+    super.key,
     required this.customer,
     required this.currentUser,
     required this.getPackageName,
@@ -83,6 +91,8 @@ class _CustomerCard extends StatelessWidget {
     required this.onToggleStatus,
     required this.now,
   });
+
+  static const Color _ink = Color(0xFF14213D);
 
   /// Same wording as the desktop table's Next Due Date cell, so the two
   /// layouts never describe the same customer differently.
@@ -101,6 +111,52 @@ class _CustomerCard extends StatelessWidget {
     return DateTimeUtils.formatDate(due);
   }
 
+  void _open(BuildContext context) =>
+      context.go('${RoutePaths.customers}/${customer.id}');
+
+  void _onMenu(BuildContext context, _CardAction action) {
+    switch (action) {
+      case _CardAction.view:
+        _open(context);
+        break;
+      case _CardAction.edit:
+        context.go('${RoutePaths.customers}/${customer.id}/edit');
+        break;
+      case _CardAction.toggleStatus:
+        onToggleStatus(customer);
+        break;
+      case _CardAction.delete:
+        onDelete(customer);
+        break;
+    }
+  }
+
+  PopupMenuItem<_CardAction> _menuItem({
+    required _CardAction value,
+    required IconData icon,
+    required String label,
+    Color? color,
+  }) {
+    return PopupMenuItem<_CardAction>(
+      value: value,
+      height: 46,
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: color ?? AppTheme.darkGray),
+          const SizedBox(width: 12),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: color ?? _ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDueForRenewal = customer.isDueForRenewalAt(now);
@@ -108,186 +164,220 @@ class _CustomerCard extends StatelessWidget {
     // Null while off service, so the due chip drops off an inactive card.
     final due = customer.billingDueDate;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
+    final hasUserId = customer.userId != null && customer.userId!.isNotEmpty;
+    final phone = customer.phone.isNotEmpty
+        ? customer.phone
+        : customer.id.toUpperCase();
+    final subtitle = hasUserId ? '$phone · ${customer.userId}' : phone;
+
+    final dueColor = isExpired
+        ? AppTheme.errorColor
+        : (isDueForRenewal ? Colors.orange.shade800 : null);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.lightGray.withOpacity(0.6)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Name + status row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: AppTheme.lightGray.withValues(alpha: 0.7)),
+        ),
+        child: InkWell(
+          onTap: () => _open(context),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Name, status and menu
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              customer.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                                height: 1.25,
+                                color: _ink,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.mediumGray,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: StatusBadge(status: customer.status),
+                    ),
+                    PopupMenuButton<_CardAction>(
+                      tooltip: 'More actions',
+                      icon: const Icon(
+                        Icons.more_vert,
+                        size: 22,
+                        color: AppTheme.mediumGray,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      onSelected: (a) => _onMenu(context, a),
+                      itemBuilder: (_) => [
+                        _menuItem(
+                          value: _CardAction.view,
+                          icon: Icons.visibility_outlined,
+                          label: 'View details',
+                        ),
+                        _menuItem(
+                          value: _CardAction.edit,
+                          icon: Icons.edit_outlined,
+                          label: 'Edit',
+                        ),
+                        _menuItem(
+                          value: _CardAction.toggleStatus,
+                          icon: customer.isActive
+                              ? Icons.pause_circle_outline
+                              : Icons.play_circle_outline,
+                          label: customer.isActive
+                              ? 'Deactivate'
+                              : 'Reactivate',
+                          color: customer.isActive
+                              ? null
+                              : AppTheme.successColor,
+                        ),
+                        if (currentUser.isAdmin) ...[
+                          const PopupMenuDivider(height: 8),
+                          _menuItem(
+                            value: _CardAction.delete,
+                            icon: Icons.delete_outline,
+                            label: 'Delete',
+                            color: AppTheme.errorColor,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+
+                // Package, connection type, price, due date
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: Wrap(
+                    spacing: 14,
+                    runSpacing: 6,
+                    children: [
+                      InfoChip(Icons.speed, getPackageName(customer.packageId)),
+                      InfoChip(
+                        customer.connectionType == 'fiber'
+                            ? Icons.cable
+                            : Icons.wifi,
+                        customer.connectionType == 'fiber'
+                            ? 'Fiber'
+                            : 'Wireless',
+                        color: customer.connectionType == 'fiber'
+                            ? Colors.purple
+                            : null,
+                      ),
+                      if (currentUser.isAdmin)
+                        InfoChip(
+                          Icons.monetization_on,
+                          DateTimeUtils.formatCurrency(customer.monthlyBill),
+                        ),
+                      if (due != null)
+                        InfoChip(
+                          Icons.event,
+                          _dueLabel(due, now),
+                          color: dueColor,
+                        ),
+                    ],
+                  ),
+                ),
+
+                // Only cards that need attention get an action row.
+                if (isDueForRenewal) ...[
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: Row(
                       children: [
-                        Flexible(
-                          child: Text(
-                            customer.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: AppTheme.primaryColor,
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => onRenew(customer),
+                            icon: const Icon(Icons.autorenew, size: 18),
+                            label: const Text('Renew'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 44),
+                              backgroundColor: isExpired
+                                  ? AppTheme.errorColor
+                                  : Colors.orange.shade700,
+                              foregroundColor: Colors.white,
+                              textStyle: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                           ),
                         ),
-                        if (customer.userId != null &&
-                            customer.userId!.isNotEmpty) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 1.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.primaryColor.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              customer.userId!,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.primaryColor,
+                        if (onRemind != null) ...[
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () => onRemind!(customer),
+                              icon: const Icon(Icons.chat_outlined, size: 18),
+                              label: const Text('Remind'),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(0, 44),
+                                foregroundColor: const Color(0xFF0F766E),
+                                side: const BorderSide(
+                                  color: Color(0xFF0F766E),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
                               ),
                             ),
                           ),
                         ],
                       ],
                     ),
-                    Text(
-                      customer.phone.isNotEmpty
-                          ? customer.phone
-                          : customer.id.toUpperCase(),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.mediumGray,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              StatusBadge(status: customer.status),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // Info chips
-          Wrap(
-            spacing: 16,
-            runSpacing: 6,
-            children: [
-              InfoChip(Icons.speed, getPackageName(customer.packageId)),
-              InfoChip(
-                Icons.settings_input_antenna,
-                customer.connectionType == 'fiber' ? 'Fiber' : 'Wireless',
-                color: customer.connectionType == 'fiber'
-                    ? Colors.purple
-                    : Colors.blue[800],
-              ),
-              if (currentUser.isAdmin)
-                InfoChip(
-                  Icons.monetization_on,
-                  DateTimeUtils.formatCurrency(customer.monthlyBill),
-                ),
-              if (due != null)
-                InfoChip(
-                  Icons.event,
-                  _dueLabel(due, now),
-                  color: isExpired
-                      ? AppTheme.errorColor
-                      : (isDueForRenewal ? Colors.orange.shade800 : null),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Divider(height: 1),
-          const SizedBox(height: 8),
-
-          // Action row — Wrap so the labelled buttons can spill onto a
-          // second line instead of overflowing a narrow card.
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              if (isDueForRenewal)
-                TextButton.icon(
-                  icon: const Icon(Icons.autorenew, size: 16),
-                  label: const Text('Renew', style: TextStyle(fontSize: 12)),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    backgroundColor: isExpired
-                        ? AppTheme.errorColor
-                        : Colors.orange.shade700,
                   ),
-                  onPressed: () => onRenew(customer),
-                ),
-              if (isDueForRenewal && onRemind != null)
-                TextButton.icon(
-                  icon: const Icon(Icons.chat_outlined, size: 16),
-                  label: const Text('Remind', style: TextStyle(fontSize: 12)),
-                  onPressed: () => onRemind!(customer),
-                ),
-              TextButton.icon(
-                icon: const Icon(Icons.visibility, size: 16),
-                label: const Text('View', style: TextStyle(fontSize: 12)),
-                onPressed: () {
-                  context.go('${RoutePaths.customers}/${customer.id}');
-                },
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.edit, size: 16),
-                label: const Text('Edit', style: TextStyle(fontSize: 12)),
-                style: TextButton.styleFrom(foregroundColor: Colors.orange),
-                onPressed: () {
-                  context.go('${RoutePaths.customers}/${customer.id}/edit');
-                },
-              ),
-              TextButton.icon(
-                icon: Icon(
-                  customer.isActive
-                      ? Icons.pause_circle_outline
-                      : Icons.play_circle_outline,
-                  size: 16,
-                ),
-                label: Text(
-                  customer.isActive ? 'Deactivate' : 'Reactivate',
-                  style: const TextStyle(fontSize: 12),
-                ),
-                style: TextButton.styleFrom(
-                  foregroundColor: customer.isActive
-                      ? AppTheme.mediumGray
-                      : AppTheme.successColor,
-                ),
-                onPressed: () => onToggleStatus(customer),
-              ),
-              TextButton.icon(
-                icon: const Icon(Icons.delete, size: 16),
-                label: const Text('Delete', style: TextStyle(fontSize: 12)),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppTheme.errorColor,
-                ),
-                onPressed: () => onDelete(customer),
-              ),
-            ],
+                ],
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }

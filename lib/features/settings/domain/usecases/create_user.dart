@@ -10,7 +10,14 @@ class CreateUser {
     required String password,
     required String name,
     required String role,
+    String? employeeId,
   }) async {
-    return repository.createUser(email, password, name, role);
+    return repository.createUser(
+      email,
+      password,
+      name,
+      role,
+      employeeId: employeeId,
+    );
   }
 }

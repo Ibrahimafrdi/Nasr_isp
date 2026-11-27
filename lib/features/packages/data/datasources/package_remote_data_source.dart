@@ -36,17 +36,20 @@ class PackageRemoteDataSourceImpl implements PackageRemoteDataSource {
     // NOTE: We deliberately avoid chaining orderBy with where on a different
     // field to sidestep composite-index requirements (same pattern as payments).
     // Instead we filter in-memory and sort by name.
-    if (filterByType != null) {
-      query = query.where('connectionType', isEqualTo: filterByType.name);
-    }
     if (activeOnly == true) {
       query = query.where('isActive', isEqualTo: true);
     }
 
     final snapshot = await query.get();
-    final results = snapshot.docs
+    var results = snapshot.docs
         .map((doc) => PackageModel.fromFirestore(doc))
         .toList();
+
+    if (filterByType != null) {
+      results = results
+          .where((p) => p.matchesConnectionType(filterByType))
+          .toList();
+    }
 
     // In-memory sort by name ascending
     results.sort((a, b) => a.name.compareTo(b.name));

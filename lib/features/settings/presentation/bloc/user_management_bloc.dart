@@ -4,6 +4,7 @@ import 'package:nasr_isp/features/auth/data/models/user_model.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/create_user.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/get_users.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/toggle_user_status.dart';
+import 'package:nasr_isp/features/settings/domain/usecases/update_user_employee.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/update_user_role.dart';
 
 // User Management Events
@@ -23,16 +24,18 @@ class CreateUserEvent extends UserManagementEvent {
   final String password;
   final String name;
   final String role;
+  final String? employeeId;
 
   const CreateUserEvent({
     required this.email,
     required this.password,
     required this.name,
     required this.role,
+    this.employeeId,
   });
 
   @override
-  List<Object?> get props => [email, password, name, role];
+  List<Object?> get props => [email, password, name, role, employeeId];
 }
 
 class UpdateUserRoleEvent extends UserManagementEvent {
@@ -43,6 +46,16 @@ class UpdateUserRoleEvent extends UserManagementEvent {
 
   @override
   List<Object?> get props => [uid, role];
+}
+
+class UpdateUserEmployeeEvent extends UserManagementEvent {
+  final String uid;
+  final String? employeeId;
+
+  const UpdateUserEmployeeEvent({required this.uid, required this.employeeId});
+
+  @override
+  List<Object?> get props => [uid, employeeId];
 }
 
 class ToggleUserStatusEvent extends UserManagementEvent {
@@ -122,17 +135,20 @@ class UserManagementBloc
   final GetUsers getUsers;
   final CreateUser createUser;
   final UpdateUserRole updateUserRole;
+  final UpdateUserEmployee? updateUserEmployee;
   final ToggleUserStatus toggleUserStatus;
 
   UserManagementBloc({
     required this.getUsers,
     required this.createUser,
     required this.updateUserRole,
+    this.updateUserEmployee,
     required this.toggleUserStatus,
   }) : super(const UserManagementInitial()) {
     on<LoadUsersEvent>(_onLoadUsers);
     on<CreateUserEvent>(_onCreateUser);
     on<UpdateUserRoleEvent>(_onUpdateUserRole);
+    on<UpdateUserEmployeeEvent>(_onUpdateUserEmployee);
     on<ToggleUserStatusEvent>(_onToggleUserStatus);
   }
 
@@ -160,6 +176,7 @@ class UserManagementBloc
         password: event.password,
         name: event.name,
         role: event.role,
+        employeeId: event.employeeId,
       );
     } catch (e) {
       emit(UserManagementError(message: 'Failed to create user: $e'));
@@ -192,6 +209,28 @@ class UserManagementBloc
       emit(UserManagementLoaded(users));
     } catch (e) {
       emit(UserManagementError(message: 'Failed to update user role: $e'));
+      try {
+        final users = await getUsers();
+        emit(UserManagementLoaded(users));
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _onUpdateUserEmployee(
+    UpdateUserEmployeeEvent event,
+    Emitter<UserManagementState> emit,
+  ) async {
+    emit(const UserManagementSaving());
+    try {
+      await updateUserEmployee?.call(
+        uid: event.uid,
+        employeeId: event.employeeId,
+      );
+      emit(const UserManagementSuccess('Linked employee updated successfully.'));
+      final users = await getUsers();
+      emit(UserManagementLoaded(users));
+    } catch (e) {
+      emit(UserManagementError(message: 'Failed to update linked employee: $e'));
       try {
         final users = await getUsers();
         emit(UserManagementLoaded(users));

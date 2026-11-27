@@ -15,6 +15,7 @@ import 'package:nasr_isp/shared/widgets/shared_widgets.dart';
 import 'package:nasr_isp/shared/models/models.dart';
 import 'package:nasr_isp/features/customers/presentation/bloc/customers_bloc.dart';
 import 'package:nasr_isp/features/packages/presentation/bloc/packages_bloc.dart';
+import 'package:nasr_isp/features/packages/presentation/bloc/packages_event.dart';
 import 'package:nasr_isp/features/packages/presentation/bloc/packages_state.dart';
 import 'package:nasr_isp/features/packages/domain/entities/package_entity.dart';
 import 'package:nasr_isp/features/payments/domain/entities/payment_entity.dart';
@@ -69,6 +70,8 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
     _userIdController = TextEditingController();
     _isLoadingExisting = widget.customerId != null;
 
+    context.read<PackagesBloc>().add(const LoadPackagesEvent());
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadCustomerData();
     });
@@ -122,14 +125,19 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   }
 
   void _fillForm(CustomerModel customer) {
+    final connStr = customer.connectionType.toLowerCase();
+    final isFiber = connStr.contains('fiber') ||
+        connStr.contains('fibre') ||
+        connStr.contains('optical');
+    final parsedType =
+        isFiber ? ConnectionType.opticalFibre : ConnectionType.wireless;
+
     setState(() {
       _nameController.text = customer.name;
       _phoneController.text = AppInputFormatters.formatPhone(customer.phone);
       _cnicController.text = AppInputFormatters.formatCnic(customer.cnic);
       _addressController.text = customer.address;
-      _selectedConnectionType = customer.connectionType == 'fiber'
-          ? ConnectionType.opticalFibre
-          : ConnectionType.wireless;
+      _selectedConnectionType = parsedType;
       _monthlyBillController.text = customer.monthlyBill.toString();
       // _installationCostController.text = customer.installationCost.toString();
       _selectedPackageId = customer.packageId;
@@ -146,14 +154,38 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
   void _setDefaultPackage() {
     final packagesState = context.read<PackagesBloc>().state;
     if (packagesState is PackagesLoaded) {
-      if (packagesState.packages.isNotEmpty) {
+      final matching = packagesState.packages
+          .where((p) =>
+              p.isActive && p.matchesConnectionType(_selectedConnectionType))
+          .toList();
+      if (matching.isNotEmpty) {
         setState(() {
-          _selectedPackageId = packagesState.packages.first.id;
-          _monthlyBillController.text = packagesState.packages.first.price
-              .toString();
+          _selectedPackageId = matching.first.id;
+          _monthlyBillController.text = matching.first.price.toString();
         });
       }
     }
+  }
+
+  void _onConnectionTypeChanged(ConnectionType val) {
+    if (val == _selectedConnectionType) return;
+    setState(() {
+      _selectedConnectionType = val;
+      final packagesState = context.read<PackagesBloc>().state;
+      if (packagesState is PackagesLoaded) {
+        final matching = packagesState.packages
+            .where((p) => p.isActive && p.matchesConnectionType(val))
+            .toList();
+        if (!matching.any((p) => p.id == _selectedPackageId)) {
+          if (matching.isNotEmpty) {
+            _selectedPackageId = matching.first.id;
+            _monthlyBillController.text = matching.first.price.toString();
+          } else {
+            _selectedPackageId = null;
+          }
+        }
+      }
+    });
   }
 
   @override
@@ -324,12 +356,54 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
           return const Scaffold(body: Center(child: Text('Not authenticated')));
         }
 
-        return BlocBuilder<PackagesBloc, PackagesState>(
+        if (!isEditMode && !authState.user.isAdmin) {
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.lock_outline, size: 64, color: AppTheme.errorColor),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Access Denied',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Adding customers is restricted to administrators.',
+                    style: TextStyle(color: AppTheme.mediumGray),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () => context.go(RoutePaths.customers),
+                    child: const Text('Back to Customers'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return BlocConsumer<PackagesBloc, PackagesState>(
+          listener: (context, packagesState) {
+            if (widget.customerId == null &&
+                _selectedPackageId == null &&
+                packagesState is PackagesLoaded) {
+              _setDefaultPackage();
+            }
+          },
           builder: (context, packagesState) {
             List<PackageEntity> availablePackages = [];
 
             if (packagesState is PackagesLoaded) {
-              availablePackages = packagesState.packages;
+              availablePackages = packagesState.packages
+                  .where((p) =>
+                      (p.isActive || p.id == _selectedPackageId) &&
+                      p.matchesConnectionType(_selectedConnectionType))
+                  .toList();
             }
 
             return Scaffold(
@@ -556,8 +630,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                                             DropdownButtonFormField<
                                               ConnectionType
                                             >(
-                                              initialValue:
-                                                  _selectedConnectionType,
+                                              value: _selectedConnectionType,
                                               decoration: const InputDecoration(
                                                 labelText: 'Connection Type',
                                               ),
@@ -571,16 +644,16 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                                               }).toList(),
                                               onChanged: (val) {
                                                 if (val != null) {
-                                                  setState(() {
-                                                    _selectedConnectionType =
-                                                        val;
-                                                  });
+                                                  _onConnectionTypeChanged(val);
                                                 }
                                               },
                                             ),
                                             const SizedBox(height: 16),
                                             DropdownButtonFormField<String>(
-                                              initialValue: availablePackages
+                                              key: ValueKey(
+                                                'pkg_m_${_selectedConnectionType.name}_$_selectedPackageId',
+                                              ),
+                                              value: availablePackages
                                                       .any((p) =>
                                                           p.id ==
                                                           _selectedPackageId)
@@ -620,7 +693,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                                                   DropdownButtonFormField<
                                                     ConnectionType
                                                   >(
-                                                    initialValue:
+                                                    value:
                                                         _selectedConnectionType,
                                                     decoration:
                                                         const InputDecoration(
@@ -639,10 +712,9 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                                                         .toList(),
                                                     onChanged: (val) {
                                                       if (val != null) {
-                                                        setState(() {
-                                                          _selectedConnectionType =
-                                                              val;
-                                                        });
+                                                        _onConnectionTypeChanged(
+                                                          val,
+                                                        );
                                                       }
                                                     },
                                                   ),
@@ -653,7 +725,10 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                                                   DropdownButtonFormField<
                                                     String
                                                   >(
-                                                    initialValue:
+                                                    key: ValueKey(
+                                                      'pkg_d_${_selectedConnectionType.name}_$_selectedPackageId',
+                                                    ),
+                                                    value:
                                                         availablePackages.any(
                                                           (p) =>
                                                               p.id ==

@@ -34,6 +34,8 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
   String? _selectedEmployeeId;
   bool _mineOnly = false;
 
+  Color _kTeal = Color(0xFF0F766E);
+
   List<CustomerEntity> _allCustomers = [];
   List<Map<String, dynamic>> _employeesList = [];
   bool _isLoadingDropdowns = true;
@@ -348,7 +350,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
                       icon: const Icon(Icons.add, size: 20),
                       label: const Text('New Complaint'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryColor,
+                        backgroundColor: _kTeal,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 20,
                           vertical: 14,

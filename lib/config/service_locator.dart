@@ -98,8 +98,15 @@ import 'package:nasr_isp/features/settings/domain/usecases/get_settings.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/update_settings.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/get_users.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/create_user.dart';
+import 'package:nasr_isp/features/settings/domain/usecases/update_user_employee.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/update_user_role.dart';
 import 'package:nasr_isp/features/settings/domain/usecases/toggle_user_status.dart';
+import 'package:nasr_isp/features/earnings/data/datasources/earning_remote_data_source.dart';
+import 'package:nasr_isp/features/earnings/data/repositories/earning_repository_impl.dart';
+import 'package:nasr_isp/features/earnings/domain/repositories/earning_repository.dart';
+import 'package:nasr_isp/features/earnings/domain/usecases/get_earnings_by_employee_month.dart';
+import 'package:nasr_isp/features/earnings/domain/usecases/get_earnings_by_month.dart';
+import 'package:nasr_isp/features/earnings/domain/usecases/get_employee_base_salary.dart';
 import 'package:nasr_isp/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:nasr_isp/features/settings/presentation/bloc/user_management_bloc.dart';
 import 'package:nasr_isp/features/suppliers/data/datasources/supplier_remote_data_source.dart';
@@ -352,6 +359,7 @@ void setupServiceLocator() {
   getIt.registerLazySingleton(() => GetUsers(getIt()));
   getIt.registerLazySingleton(() => CreateUser(getIt()));
   getIt.registerLazySingleton(() => UpdateUserRole(getIt()));
+  getIt.registerLazySingleton(() => UpdateUserEmployee(getIt()));
   getIt.registerLazySingleton(() => ToggleUserStatus(getIt()));
 
   getIt.registerFactory<SettingsBloc>(
@@ -362,9 +370,21 @@ void setupServiceLocator() {
       getUsers: getIt(),
       createUser: getIt(),
       updateUserRole: getIt(),
+      updateUserEmployee: getIt(),
       toggleUserStatus: getIt(),
     ),
   );
+
+  // Earnings Clean Architecture stack
+  getIt.registerLazySingleton<EarningRemoteDataSource>(
+    () => EarningRemoteDataSourceImpl(firestore: getIt()),
+  );
+  getIt.registerLazySingleton<EarningRepository>(
+    () => EarningRepositoryImpl(remoteDataSource: getIt()),
+  );
+  getIt.registerLazySingleton(() => GetEarningsByEmployeeMonth(getIt()));
+  getIt.registerLazySingleton(() => GetEarningsByMonth(getIt()));
+  getIt.registerLazySingleton(() => GetEmployeeBaseSalary(getIt()));
 
   getIt.registerLazySingleton<InventoryRemoteDataSource>(
     () => InventoryRemoteDataSourceImpl(

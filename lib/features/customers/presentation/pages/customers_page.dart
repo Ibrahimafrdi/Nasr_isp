@@ -9,7 +9,6 @@ import 'package:nasr_isp/core/utils/whatsapp_launcher.dart';
 import 'package:nasr_isp/features/customers/data/models/customer_model.dart';
 import 'package:nasr_isp/features/customers/domain/services/renewal_reminder.dart';
 import 'package:nasr_isp/features/customers/presentation/bloc/customers_bloc.dart';
-import 'package:nasr_isp/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:nasr_isp/features/customers/presentation/widgets/customer_card_list.dart';
 import 'package:nasr_isp/features/customers/presentation/widgets/customer_details_side_sheet.dart';
 import 'package:nasr_isp/features/customers/presentation/widgets/customer_filter_panel.dart';
@@ -156,7 +155,7 @@ class _CustomersPageState extends State<CustomersPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildHeader(),
+                    _buildHeader(authState.user.isAdmin),
                     const SizedBox(height: 20),
 
                     // Counts double as the status filter: tap a tile to
@@ -221,11 +220,12 @@ class _CustomersPageState extends State<CustomersPage> {
                               ? Card(
                                   child: Padding(
                                     padding: const EdgeInsets.all(12),
-                                    child: const EmptyStateWidget(
+                                    child: EmptyStateWidget(
                                       icon: Icons.people_outline,
                                       title: 'No Customers Found',
-                                      subtitle:
-                                          'Adjust your filters or add a new record to begin.',
+                                      subtitle: authState.user.isAdmin
+                                          ? 'Adjust your filters or add a new record to begin.'
+                                          : 'Adjust your filters to locate customer records.',
                                     ),
                                   ),
                                 )
@@ -286,50 +286,58 @@ class _CustomersPageState extends State<CustomersPage> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(bool isAdmin) {
+    final isMobile = Responsive.isMobile(context);
+
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: isMobile
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Customers',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: isMobile ? 24 : 28,
                   fontWeight: FontWeight.w700,
                   color: _kInk,
                 ),
               ),
-              SizedBox(height: 6),
-              Text(
-                'Who is on service, who needs to renew, and what they owe.',
-                style: TextStyle(fontSize: 14, color: _kMuted),
-              ),
+              if (!isMobile) ...[
+                const SizedBox(height: 6),
+                const Text(
+                  'Who is on service, who needs to renew, and what they owe.',
+                  style: TextStyle(fontSize: 14, color: _kMuted),
+                ),
+              ],
             ],
           ),
         ),
-        const SizedBox(width: 12),
-        ElevatedButton.icon(
-          onPressed: () => context.go(RoutePaths.addCustomer),
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('Add customer'),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _kTeal,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            minimumSize: const Size(0, 44),
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            textStyle: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+        if (isAdmin) ...[
+          const SizedBox(width: 12),
+          ElevatedButton.icon(
+            onPressed: () => context.go(RoutePaths.addCustomer),
+            icon: const Icon(Icons.add, size: 18),
+            label: Text(isMobile ? 'Add' : 'Add customer'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _kTeal,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              minimumSize: const Size(0, 44),
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 18),
+              textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

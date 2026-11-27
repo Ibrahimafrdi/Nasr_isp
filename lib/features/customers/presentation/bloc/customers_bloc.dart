@@ -76,6 +76,8 @@ class RenewCustomerEvent extends CustomersEvent {
   final String method;
   final String? notes;
   final bool updateMonthlyBill;
+  final String? newPackageId;
+  final double? newMonthlyBill;
 
   const RenewCustomerEvent({
     required this.customer,
@@ -84,6 +86,8 @@ class RenewCustomerEvent extends CustomersEvent {
     required this.method,
     this.notes,
     this.updateMonthlyBill = false,
+    this.newPackageId,
+    this.newMonthlyBill,
   });
 
   @override
@@ -94,6 +98,8 @@ class RenewCustomerEvent extends CustomersEvent {
     method,
     notes,
     updateMonthlyBill,
+    newPackageId,
+    newMonthlyBill,
   ];
 }
 
@@ -270,6 +276,8 @@ class CustomersBloc extends Bloc<CustomersEvent, CustomersState> {
         method: event.method,
         notes: event.notes,
         updateMonthlyBill: event.updateMonthlyBill,
+        newPackageId: event.newPackageId,
+        newMonthlyBill: event.newMonthlyBill,
       );
       // Re-read rather than patching the cached row: the renewal wrote both a
       // customer and a payment, and the list must reflect the persisted state.

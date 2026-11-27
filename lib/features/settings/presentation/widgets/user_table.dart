@@ -10,8 +10,9 @@ const Color _kSoft = Color(0xFFF6F7F9);
 
 // Column widths. The header and the rows read these same numbers.
 const int _fName = 20;
-const int _fEmail = 24;
+const int _fEmail = 22;
 const int _fRole = 14;
+const int _fEmployee = 18;
 const int _fStatus = 16;
 
 /// Full-width users table for desktop.
@@ -22,19 +23,23 @@ const int _fStatus = 16;
 class UserTable extends StatelessWidget {
   final List<UserModel> users;
   final String? currentUserId;
+  final String Function(String? employeeId) getEmployeeName;
   final void Function(UserModel user, String newRole) onRoleChanged;
+  final void Function(UserModel user) onEditEmployee;
   final void Function(UserModel user, bool newActive) onStatusChanged;
 
   const UserTable({
     super.key,
     required this.users,
     required this.currentUserId,
+    required this.getEmployeeName,
     required this.onRoleChanged,
+    required this.onEditEmployee,
     required this.onStatusChanged,
   });
 
   /// Below this width the table scrolls sideways inside its card.
-  static const double _minWidth = 820;
+  static const double _minWidth = 900;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +52,11 @@ class UserTable extends StatelessWidget {
           (u) => _UserRow(
             user: u,
             isSelf: currentUserId == u.id,
+            employeeName: u.role == 'employee'
+                ? getEmployeeName(u.employeeId)
+                : '—',
             onRoleChanged: onRoleChanged,
+            onEditEmployee: onEditEmployee,
             onStatusChanged: onStatusChanged,
           ),
         ),
@@ -97,6 +106,10 @@ class _HeaderRow extends StatelessWidget {
           Expanded(flex: _fName, child: Text('Name', style: style)),
           Expanded(flex: _fEmail, child: Text('Email', style: style)),
           Expanded(flex: _fRole, child: Text('Role', style: style)),
+          Expanded(
+            flex: _fEmployee,
+            child: Text('Linked employee', style: style),
+          ),
           Expanded(flex: _fStatus, child: Text('Status', style: style)),
         ],
       ),
@@ -107,13 +120,17 @@ class _HeaderRow extends StatelessWidget {
 class _UserRow extends StatelessWidget {
   final UserModel user;
   final bool isSelf;
+  final String employeeName;
   final void Function(UserModel user, String newRole) onRoleChanged;
+  final void Function(UserModel user) onEditEmployee;
   final void Function(UserModel user, bool newActive) onStatusChanged;
 
   const _UserRow({
     required this.user,
     required this.isSelf,
+    required this.employeeName,
     required this.onRoleChanged,
+    required this.onEditEmployee,
     required this.onStatusChanged,
   });
 
@@ -217,6 +234,42 @@ class _UserRow extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          // Linked employee (for employee role)
+          Expanded(
+            flex: _fEmployee,
+            child: role == 'employee'
+                ? Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          employeeName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: user.employeeId == null ? _kMuted : _kInk,
+                            fontStyle: user.employeeId == null
+                                ? FontStyle.italic
+                                : FontStyle.normal,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Link employee',
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: _kTeal,
+                        ),
+                        onPressed: () => onEditEmployee(user),
+                      ),
+                    ],
+                  )
+                : const Text(
+                    '—',
+                    style: TextStyle(fontSize: 13, color: _kMuted),
+                  ),
           ),
           // Status: switch and its word together
           Expanded(

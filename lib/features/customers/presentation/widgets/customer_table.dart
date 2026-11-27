@@ -59,54 +59,92 @@ class CustomerTable extends StatelessWidget {
     this.footerText,
   });
 
+  /// Below this width we switch from the table to a mobile card layout.
+  static const double _mobileBreakpoint = 600;
+
   /// Below this width the table scrolls sideways inside its card instead of
   /// squeezing its columns.
-  static const double _minWidth = 960;
+  static const double _minTableWidth = 960;
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final table = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _HeaderRow(isAdmin: isAdmin),
-        ...customers.map(
-          (c) => _CustomerRow(
-            customer: c,
-            now: now,
-            isAdmin: isAdmin,
-            packageName: getPackageName(c.packageId),
-            onView: onView,
-            onRenew: onRenew,
-            onRemind: onRemind,
-            onEdit: onEdit,
-            onToggleStatus: onToggleStatus,
-            onDelete: onDelete,
-          ),
-        ),
-        if (footerText != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: const BoxDecoration(
-              color: _kHeaderBg,
-              border: Border(top: BorderSide(color: _kBorder)),
-            ),
-            child: Text(
-              footerText!,
-              style: const TextStyle(fontSize: 13, color: _kMuted),
-            ),
-          ),
-      ],
-    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final Widget body = constraints.maxWidth >= _minWidth
+        // ── Mobile / narrow: card list ──
+        if (constraints.maxWidth < _mobileBreakpoint) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...customers.map(
+                (c) => _CustomerCard(
+                  customer: c,
+                  now: now,
+                  isAdmin: isAdmin,
+                  packageName: getPackageName(c.packageId),
+                  onView: onView,
+                  onRenew: onRenew,
+                  onRemind: onRemind,
+                  onEdit: onEdit,
+                  onToggleStatus: onToggleStatus,
+                  onDelete: onDelete,
+                ),
+              ),
+              if (footerText != null)
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  child: Text(
+                    footerText!,
+                    style: const TextStyle(fontSize: 13, color: _kMuted),
+                  ),
+                ),
+            ],
+          );
+        }
+
+        // ── Desktop / wide: full table ──
+        final table = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _HeaderRow(isAdmin: isAdmin),
+            ...customers.map(
+              (c) => _CustomerRow(
+                customer: c,
+                now: now,
+                isAdmin: isAdmin,
+                packageName: getPackageName(c.packageId),
+                onView: onView,
+                onRenew: onRenew,
+                onRemind: onRemind,
+                onEdit: onEdit,
+                onToggleStatus: onToggleStatus,
+                onDelete: onDelete,
+              ),
+            ),
+            if (footerText != null)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                decoration: const BoxDecoration(
+                  color: _kHeaderBg,
+                  border: Border(top: BorderSide(color: _kBorder)),
+                ),
+                child: Text(
+                  footerText!,
+                  style: const TextStyle(fontSize: 13, color: _kMuted),
+                ),
+              ),
+          ],
+        );
+
+        final Widget body = constraints.maxWidth >= _minTableWidth
             ? table
             : SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: SizedBox(width: _minWidth, child: table),
+                child: SizedBox(width: _minTableWidth, child: table),
               );
         return Container(
           clipBehavior: Clip.antiAlias,
@@ -127,7 +165,7 @@ const int _flexCustomer = 26;
 const int _flexPlan = 20;
 const int _flexBill = 12;
 const int _flexStatus = 24;
-const double _actionsWidth = 200;
+const double _actionsWidth = 240;
 
 class _HeaderRow extends StatelessWidget {
   final bool isAdmin;
@@ -160,8 +198,21 @@ class _HeaderRow extends StatelessWidget {
           _h('Plan', _flexPlan),
           if (isAdmin) _h('Monthly bill', _flexBill),
           _h('Status', _flexStatus),
-          SizedBox(width: 150),
-          Text("Actions"),
+          SizedBox(
+            width: _actionsWidth,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                'ACTIONS',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: _kMuted,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -299,10 +350,14 @@ class _CustomerRow extends StatelessWidget {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F62FE).withValues(alpha: 0.1),
+                                  color: const Color(
+                                    0xFF0F62FE,
+                                  ).withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                    color: const Color(0xFF0F62FE).withValues(alpha: 0.25),
+                                    color: const Color(
+                                      0xFF0F62FE,
+                                    ).withValues(alpha: 0.25),
                                     width: 0.8,
                                   ),
                                 ),
@@ -494,6 +549,316 @@ class _CustomerRow extends StatelessWidget {
   }
 
   PopupMenuItem<String> _menuItem(
+    String value,
+    IconData icon,
+    String label, {
+    bool danger = false,
+  }) {
+    final color = danger ? _kDanger : _kInk;
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 10),
+          Text(label, style: TextStyle(color: color)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mobile card for a single customer, used by [CustomerTable] when width is
+/// narrow. Keeps the same colour scheme and callbacks as the table rows.
+class _CustomerCard extends StatelessWidget {
+  final CustomerModel customer;
+  final DateTime now;
+  final bool isAdmin;
+  final String packageName;
+  final void Function(CustomerModel customer) onView;
+  final void Function(CustomerModel customer) onRenew;
+  final void Function(CustomerModel customer) onRemind;
+  final void Function(CustomerModel customer) onEdit;
+  final void Function(CustomerModel customer) onToggleStatus;
+  final void Function(CustomerModel customer) onDelete;
+
+  const _CustomerCard({
+    required this.customer,
+    required this.now,
+    required this.isAdmin,
+    required this.packageName,
+    required this.onView,
+    required this.onRenew,
+    required this.onRemind,
+    required this.onEdit,
+    required this.onToggleStatus,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = customer;
+    final isDue = c.isDueForRenewalAt(now);
+    final isExpired = c.isExpiredAt(now);
+    final status = _statusFor(c, now);
+    final isFiber = c.connectionType == 'fiber';
+    final name = c.name.trim();
+    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: _kBorder),
+        ),
+        child: InkWell(
+          onTap: () => onView(c),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Top row: avatar + name/phone + status pill + menu ──
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: _kTealSoft,
+                      child: Text(
+                        initial,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _kTeal,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    name.isEmpty ? 'Unnamed customer' : name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                                if (c.userId != null &&
+                                    c.userId!.isNotEmpty) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF0F62FE)
+                                          .withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(
+                                        color: const Color(0xFF0F62FE)
+                                            .withValues(alpha: 0.25),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      c.userId!,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF0F62FE),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              c.phone.isEmpty ? 'No phone' : c.phone,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: _kMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: _StatusPill(label: status.label, tone: status.tone),
+                    ),
+                    _cardMoreMenu(c),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // ── Info chips: plan, connection, bill, due detail ──
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 6,
+                    children: [
+                      _infoChip(
+                        isFiber ? Icons.cable : Icons.wifi,
+                        '$packageName · ${isFiber ? 'Fiber' : 'Wireless'}',
+                      ),
+                      if (isAdmin)
+                        _infoChip(
+                          Icons.monetization_on_outlined,
+                          formatRs(c.monthlyBill),
+                        ),
+                      _infoChip(
+                        Icons.event_outlined,
+                        status.detail,
+                        color: status.tone == _Tone.bad
+                            ? _kDanger
+                            : status.tone == _Tone.warn
+                                ? const Color(0xFF7A3E00)
+                                : null,
+                      ),
+                    ],
+                  ),
+                ),
+
+                // ── Action row (only when due) ──
+                if (isDue) ...[
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () => onRenew(c),
+                            icon: const Icon(Icons.autorenew, size: 18),
+                            label: const Text('Renew'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor:
+                                  isExpired ? _kDanger : _kTeal,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              minimumSize: const Size(0, 42),
+                              textStyle: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => onRemind(c),
+                            icon: const Icon(Icons.chat_outlined, size: 18),
+                            label: const Text('Remind'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _kTeal,
+                              side: const BorderSide(color: _kTeal),
+                              minimumSize: const Size(0, 42),
+                              textStyle: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _infoChip(IconData icon, String text, {Color? color}) {
+    final c = color ?? _kMuted;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: c),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, color: c),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cardMoreMenu(CustomerModel c) {
+    return PopupMenuButton<String>(
+      tooltip: 'More actions',
+      icon: const Icon(Icons.more_vert, size: 22, color: _kMuted),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      onSelected: (value) {
+        switch (value) {
+          case 'view':
+            onView(c);
+            break;
+          case 'edit':
+            onEdit(c);
+            break;
+          case 'toggle':
+            onToggleStatus(c);
+            break;
+          case 'delete':
+            onDelete(c);
+            break;
+        }
+      },
+      itemBuilder: (context) => [
+        _cardMenuItem('view', Icons.visibility_outlined, 'View details'),
+        _cardMenuItem('edit', Icons.edit_outlined, 'Edit'),
+        _cardMenuItem(
+          'toggle',
+          c.isActive ? Icons.pause_circle_outline : Icons.play_circle_outline,
+          c.isActive ? 'Deactivate' : 'Reactivate',
+        ),
+        const PopupMenuDivider(),
+        _cardMenuItem('delete', Icons.delete_outline, 'Delete', danger: true),
+      ],
+    );
+  }
+
+  PopupMenuItem<String> _cardMenuItem(
     String value,
     IconData icon,
     String label, {

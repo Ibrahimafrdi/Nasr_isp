@@ -7,6 +7,8 @@ import 'package:nasr_isp/core/theme/app_colors.dart';
 import 'package:nasr_isp/core/utils/utils.dart';
 import 'package:nasr_isp/core/utils/input_formatters.dart';
 import 'package:nasr_isp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:nasr_isp/features/employees/domain/entities/employee_entity.dart';
+import 'package:nasr_isp/features/employees/domain/usecases/get_employees.dart';
 import 'package:nasr_isp/features/settings/domain/entities/app_settings_entity.dart';
 import 'package:nasr_isp/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:nasr_isp/features/settings/presentation/bloc/user_management_bloc.dart';
@@ -67,11 +69,28 @@ class _SettingsPageContentState extends State<SettingsPageContent>
   final _invoicePrefixController = TextEditingController();
 
   bool _isSettingsInitialized = false;
+  List<EmployeeEntity> _employees = [];
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _loadEmployees();
+  }
+
+  Future<void> _loadEmployees() async {
+    try {
+      final list = await getIt<GetEmployees>()();
+      if (mounted) setState(() => _employees = list);
+    } catch (_) {}
+  }
+
+  String _getEmployeeName(String? employeeId) {
+    if (employeeId == null || employeeId.isEmpty) return 'Not linked';
+    for (final e in _employees) {
+      if (e.id == employeeId) return e.name;
+    }
+    return employeeId;
   }
 
   @override
@@ -534,8 +553,11 @@ class _SettingsPageContentState extends State<SettingsPageContent>
                 desktop: UserTable(
                   users: users,
                   currentUserId: currentUser?.id,
+                  getEmployeeName: _getEmployeeName,
                   onRoleChanged: (user, newRole) =>
                       _confirmRoleChange(context, user, newRole),
+                  onEditEmployee: (user) =>
+                      _showEditUserEmployeeDialog(context, user),
                   onStatusChanged: (user, newActive) =>
                       _confirmStatusToggle(context, user, newActive),
                 ),
@@ -655,6 +677,28 @@ class _SettingsPageContentState extends State<SettingsPageContent>
                   ),
                 ],
               ),
+              if (user.role == 'employee') ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Employee: ${_getEmployeeName(user.employeeId)}',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: user.employeeId == null ? _kMuted : _kInk,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () =>
+                          _showEditUserEmployeeDialog(context, user),
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      label: const Text('Link'),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         );
@@ -710,11 +754,110 @@ class _SettingsPageContentState extends State<SettingsPageContent>
     }
   }
 
+  void _showEditUserEmployeeDialog(BuildContext context, UserModel user) {
+    String? selectedEmployeeId = user.employeeId;
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (stContext, setState) {
+            Future<void> submit() async {
+              setState(() => isSaving = true);
+              final bloc = context.read<UserManagementBloc>();
+              bloc.add(
+                UpdateUserEmployeeEvent(
+                  uid: user.id,
+                  employeeId: selectedEmployeeId,
+                ),
+              );
+              try {
+                await bloc.stream
+                    .firstWhere(
+                      (s) =>
+                          s is UserManagementSuccess ||
+                          s is UserManagementError,
+                    )
+                    .timeout(const Duration(seconds: 20));
+              } catch (_) {}
+              if (dialogContext.mounted) {
+                Navigator.pop(dialogContext);
+              }
+            }
+
+            return AlertDialog(
+              title: Text('Link Employee · ${user.name}'),
+              content: SizedBox(
+                width: 360,
+                child: DropdownButtonFormField<String?>(
+                  value: _employees.any((e) => e.id == selectedEmployeeId)
+                      ? selectedEmployeeId
+                      : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Technician / Employee',
+                    border: OutlineInputBorder(),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                  ),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('Not linked'),
+                    ),
+                    ..._employees.map(
+                      (e) => DropdownMenuItem<String?>(
+                        value: e.id,
+                        child: Text(e.name),
+                      ),
+                    ),
+                  ],
+                  onChanged: isSaving
+                      ? null
+                      : (val) => setState(() => selectedEmployeeId = val),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed:
+                      isSaving ? null : () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _kTeal,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: isSaving ? null : submit,
+                  child: isSaving
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Text('Save'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showAddUserDialog(BuildContext context) {
     final nameController = TextEditingController();
     final emailController = TextEditingController();
     final passwordController = TextEditingController();
     String selectedRole = 'employee';
+    String? selectedEmployeeId;
     final formKey = GlobalKey<FormState>();
     final isMobileDialog = Responsive.isMobile(context);
     bool isSaving = false;
@@ -735,6 +878,8 @@ class _SettingsPageContentState extends State<SettingsPageContent>
                     email: emailController.text.trim(),
                     password: passwordController.text,
                     role: selectedRole,
+                    employeeId:
+                        selectedRole == 'employee' ? selectedEmployeeId : null,
                   ),
                 );
 
@@ -828,10 +973,49 @@ class _SettingsPageContentState extends State<SettingsPageContent>
                   ],
                   onChanged: (val) {
                     if (val != null) {
-                      setState(() => selectedRole = val);
+                      setState(() {
+                        selectedRole = val;
+                        if (val != 'employee') selectedEmployeeId = null;
+                      });
                     }
                   },
                 ),
+                if (selectedRole == 'employee') ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Link Employee',
+                      style: Theme.of(dialogContext).textTheme.titleMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String?>(
+                    value: selectedEmployeeId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      const DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('Not linked'),
+                      ),
+                      ..._employees.map(
+                        (e) => DropdownMenuItem<String?>(
+                          value: e.id,
+                          child: Text(e.name),
+                        ),
+                      ),
+                    ],
+                    onChanged: (val) =>
+                        setState(() => selectedEmployeeId = val),
+                  ),
+                ],
               ],
             );
 

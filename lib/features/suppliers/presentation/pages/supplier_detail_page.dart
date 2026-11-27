@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -40,9 +42,26 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
   }
 
   @override
+  void didUpdateWidget(covariant SupplierDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Same page instance reused for a different supplier id.
+    if (oldWidget.supplierId != widget.supplierId) {
+      context.read<SupplierBloc>().add(
+        LoadSupplierDetailEvent(widget.supplierId),
+      );
+    }
+  }
+
+  @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+
+  void _reload() {
+    context.read<SupplierBloc>().add(
+      LoadSupplierDetailEvent(widget.supplierId),
+    );
   }
 
   void _showRecordPayment(
@@ -62,9 +81,7 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
     );
 
     if (success == true && mounted) {
-      context.read<SupplierBloc>().add(
-        LoadSupplierDetailEvent(widget.supplierId),
-      );
+      _reload();
     }
   }
 
@@ -212,6 +229,7 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         IconButton(
+          tooltip: 'Back to suppliers',
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.go(RoutePaths.suppliers),
         ),
@@ -280,12 +298,11 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
               context,
               supplier: supplier,
             );
-            if (updatedId != null && context.mounted) {
-              context.read<SupplierBloc>().add(
-                LoadSupplierDetailEvent(widget.supplierId),
-              );
+            if (updatedId != null && mounted) {
+              _reload();
             }
           },
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
           icon: const Icon(Icons.edit, size: 16),
           label: const Text('Edit'),
         ),
@@ -293,6 +310,7 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
           OutlinedButton.icon(
             onPressed: () => _confirmDeactivateSupplier(supplier),
             style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
               foregroundColor: AppTheme.errorColor,
               side: BorderSide(
                 color: AppTheme.errorColor.withValues(alpha: 0.4),
@@ -306,6 +324,7 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
               ? null
               : () => _showRecordPayment(supplier, purchases),
           style: ElevatedButton.styleFrom(
+            minimumSize: const Size(0, 44),
             backgroundColor: AppTheme.primaryColor,
             foregroundColor: Colors.white,
           ),
@@ -337,6 +356,46 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
     );
   }
 
+  Widget _buildLoadError(String? message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 36,
+              color: AppTheme.errorColor,
+            ),
+            const SizedBox(height: 12),
+            const Text('Failed to load supplier details'),
+            if (message != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.mediumGray,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            ElevatedButton(onPressed: _reload, child: const Text('Retry')),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => context.go(RoutePaths.suppliers),
+              child: const Text('Back to suppliers'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final currencyFormat = NumberFormat('#,##0', 'en_US');
@@ -345,46 +404,44 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
       backgroundColor: AppTheme.veryLightGray,
       body: BlocConsumer<SupplierBloc, SupplierState>(
         listener: (context, state) {
+          // Only the visible page shows snackbars.
+          if (ModalRoute.of(context)?.isCurrent == false) return;
+
           if (state is SupplierActionSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppTheme.successColor,
-              ),
-            );
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: AppTheme.successColor,
+                ),
+              );
           } else if (state is SupplierError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppTheme.errorColor,
-              ),
-            );
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(
+                  content: Text(state.message),
+                  backgroundColor: AppTheme.errorColor,
+                ),
+              );
           }
         },
         builder: (context, state) {
-          if (state is SupplierLoading) {
+          // The bloc may still hold a previously viewed supplier. Only use
+          // the cached detail if it is for THIS supplier.
+          final cached = state.detail;
+          final hasDetail =
+              cached != null && cached.supplier.id == widget.supplierId;
+
+          if (!hasDetail) {
+            if (state is SupplierError) {
+              return _buildLoadError(state.message);
+            }
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state is! SupplierDetailLoaded) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('Failed to load supplier details'),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () => context.read<SupplierBloc>().add(
-                      LoadSupplierDetailEvent(widget.supplierId),
-                    ),
-                    child: const Text('Retry'),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          final detail = state.detail;
+          final detail = cached;
           final supplier = detail.supplier;
           final purchases = detail.purchases;
           final payments = detail.payments;
@@ -394,6 +451,12 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
               .where((p) => !p.isCancelled && p.remainingAmount > 0.0001)
               .toList();
 
+          // Fill the screen on phones instead of a fixed 600px box.
+          final tabHeight = math.max(
+            420.0,
+            math.min(MediaQuery.sizeOf(context).height * 0.7, 900.0),
+          );
+
           return SingleChildScrollView(
             padding: Responsive.pagePaddingFor(
               Responsive.deviceTypeOf(context),
@@ -401,6 +464,13 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Keep content on screen while refreshing (no tab reset).
+                if (state is SupplierLoading)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 12),
+                    child: LinearProgressIndicator(minHeight: 2),
+                  ),
+
                 // Top navigation & actions
                 _buildHeader(supplier, purchases, pendingPurchases),
                 const SizedBox(height: 20),
@@ -439,44 +509,40 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.lightGray),
                   ),
-                  child: Column(
-                    children: [
-                      TabBar(
-                        controller: _tabController,
-                        labelColor: AppTheme.primaryColor,
-                        unselectedLabelColor: AppTheme.mediumGray,
-                        indicatorColor: AppTheme.primaryColor,
-                        tabs: [
-                          Tab(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.shopping_cart_outlined,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text('Purchases (${purchases.length})'),
-                                ],
+                  child: TabBar(
+                    controller: _tabController,
+                    labelColor: AppTheme.primaryColor,
+                    unselectedLabelColor: AppTheme.mediumGray,
+                    indicatorColor: AppTheme.primaryColor,
+                    tabs: [
+                      Tab(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.shopping_cart_outlined,
+                                size: 18,
                               ),
-                            ),
+                              const SizedBox(width: 8),
+                              Text('Purchases (${purchases.length})'),
+                            ],
                           ),
-                          Tab(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.payments_outlined, size: 18),
-                                  const SizedBox(width: 8),
-                                  Text('Payments (${payments.length})'),
-                                ],
-                              ),
-                            ),
+                        ),
+                      ),
+                      Tab(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.payments_outlined, size: 18),
+                              const SizedBox(width: 8),
+                              Text('Payments (${payments.length})'),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -485,7 +551,7 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
 
                 // Tab Views
                 SizedBox(
-                  height: 600,
+                  height: tabHeight,
                   child: TabBarView(
                     controller: _tabController,
                     children: [
@@ -722,6 +788,9 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
                             purchases,
                             initialPurchase: purchase,
                           ),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                          ),
                           icon: const Icon(Icons.payment, size: 16),
                           label: const Text('Pay Due'),
                         ),
@@ -729,6 +798,7 @@ class _SupplierDetailPageState extends State<SupplierDetailPage>
                         TextButton.icon(
                           onPressed: () => _confirmCancelPurchase(purchase),
                           style: TextButton.styleFrom(
+                            minimumSize: const Size(0, 44),
                             foregroundColor: AppTheme.errorColor,
                           ),
                           icon: const Icon(Icons.cancel, size: 16),

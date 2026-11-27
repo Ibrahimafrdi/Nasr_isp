@@ -9,6 +9,7 @@ class UserModel extends UserEntity {
     required super.phone,
     required super.role,
     super.profileImage,
+    super.employeeId,
     super.isActive = true,
     super.createdAt,
   });
@@ -21,6 +22,7 @@ class UserModel extends UserEntity {
       phone: map['phone'] as String? ?? '',
       role: map['role'] as String? ?? '',
       profileImage: map['profileImage'] as String?,
+      employeeId: map['employeeId'] as String?,
       isActive: map['isActive'] as bool? ?? true,
       createdAt: _parseDate(map['createdAt']),
     );
@@ -40,6 +42,7 @@ class UserModel extends UserEntity {
       'phone': phone,
       'role': role,
       'profileImage': profileImage,
+      'employeeId': employeeId,
       'isActive': isActive,
       'createdAt': createdAt != null ? Timestamp.fromDate(createdAt!) : null,
     };
@@ -57,6 +60,7 @@ class UserModel extends UserEntity {
     String? phone,
     String? role,
     String? profileImage,
+    String? employeeId,
     bool? isActive,
     DateTime? createdAt,
   }) {
@@ -67,6 +71,7 @@ class UserModel extends UserEntity {
       phone: phone ?? this.phone,
       role: role ?? this.role,
       profileImage: profileImage ?? this.profileImage,
+      employeeId: employeeId ?? this.employeeId,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
     );

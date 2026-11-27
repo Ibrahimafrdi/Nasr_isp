@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
+import 'package:nasr_isp/core/finance/billing_cycle.dart';
 import 'package:nasr_isp/core/theme/app_theme.dart';
 import 'package:nasr_isp/core/theme/app_colors.dart';
 import 'package:nasr_isp/core/utils/utils.dart';
 import 'package:nasr_isp/core/utils/input_formatters.dart';
 import 'package:nasr_isp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:nasr_isp/features/earnings/data/models/employee_earning_model.dart';
+import 'package:nasr_isp/features/earnings/domain/usecases/get_earnings_by_employee_month.dart';
+import 'package:nasr_isp/features/earnings/domain/usecases/get_employee_base_salary.dart';
 import 'package:nasr_isp/features/employees/domain/entities/employee_entity.dart';
 import 'package:nasr_isp/features/employees/data/models/employee_model.dart';
 import 'package:nasr_isp/features/employees/presentation/bloc/employees_bloc.dart';
@@ -120,6 +125,7 @@ class _EmployeesPageState extends State<EmployeesPage> {
   void _showAddEditEmployeeDialog(
     BuildContext context, [
     EmployeeEntity? employee,
+    bool isAdmin = true,
   ]) {
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: employee?.name ?? '');
@@ -171,7 +177,8 @@ class _EmployeesPageState extends State<EmployeesPage> {
                   designation: designationController.text.trim(),
                   sectorArea: selectedArea ?? '',
                   status: selectedStatus,
-                  salary: double.parse(salaryController.text.trim()),
+                  salary: double.tryParse(salaryController.text.trim()) ??
+                      (employee?.salary ?? 0.0),
                   joinDate: joinDate,
                   createdAt: employee?.createdAt ?? DateTime.now(),
                 );
@@ -292,19 +299,21 @@ class _EmployeesPageState extends State<EmployeesPage> {
                       if (val != null) setState(() => selectedArea = val);
                     },
                   ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: salaryController,
-                    decoration: const InputDecoration(
-                      labelText: 'Salary (PKR) *',
+                  if (isAdmin) ...[
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: salaryController,
+                      decoration: const InputDecoration(
+                        labelText: 'Salary (PKR) *',
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: AppInputFormatters.decimal,
+                      validator: (v) =>
+                          ValidationUtils.validateAmount(v, fieldName: 'Salary'),
                     ),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: AppInputFormatters.decimal,
-                    validator: (v) =>
-                        ValidationUtils.validateAmount(v, fieldName: 'Salary'),
-                  ),
+                  ],
                   const SizedBox(height: 16),
                   // Join Date Picker Row
                   InkWell(
@@ -422,8 +431,9 @@ class _EmployeesPageState extends State<EmployeesPage> {
 
   void _showEmployeeDetailsDialog(
     BuildContext context,
-    EmployeeEntity employee,
-  ) {
+    EmployeeEntity employee, {
+    bool isAdmin = true,
+  }) {
     final isMobileDialog = Responsive.isMobile(context);
     showDialog(
       context: context,
@@ -522,11 +532,12 @@ class _EmployeesPageState extends State<EmployeesPage> {
               'Operational Sector',
               employee.sectorArea,
             ),
-            _detailRow(
-              Icons.payments_outlined,
-              'Salary',
-              'PKR ${employee.salary.toStringAsFixed(0)}',
-            ),
+            if (isAdmin)
+              _detailRow(
+                Icons.payments_outlined,
+                'Salary',
+                'PKR ${employee.salary.toStringAsFixed(0)}',
+              ),
             _detailRow(
               Icons.calendar_today_outlined,
               'Join Date',
@@ -540,25 +551,29 @@ class _EmployeesPageState extends State<EmployeesPage> {
           ],
         );
 
-        final toggleButton = ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: isInactive
-                ? AppTheme.successColor
-                : AppTheme.errorColor,
-            foregroundColor: Colors.white,
-          ),
-          onPressed: toggleStatus,
-          icon: Icon(
-            isInactive ? Icons.check_circle_outline : Icons.block,
-            size: 16,
-          ),
-          label: Text(isInactive ? 'Enable Tech' : 'Disable Tech'),
-        );
-        final editButton = ElevatedButton.icon(
-          onPressed: editProfile,
-          icon: const Icon(Icons.edit, size: 16),
-          label: const Text('Edit Profile'),
-        );
+        final toggleButton = isAdmin
+            ? ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isInactive
+                      ? AppTheme.successColor
+                      : AppTheme.errorColor,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: toggleStatus,
+                icon: Icon(
+                  isInactive ? Icons.check_circle_outline : Icons.block,
+                  size: 16,
+                ),
+                label: Text(isInactive ? 'Enable Tech' : 'Disable Tech'),
+              )
+            : null;
+        final editButton = isAdmin
+            ? ElevatedButton.icon(
+                onPressed: editProfile,
+                icon: const Icon(Icons.edit, size: 16),
+                label: const Text('Edit Profile'),
+              )
+            : null;
 
         if (isMobileDialog) {
           return Dialog.fullscreen(
@@ -580,9 +595,12 @@ class _EmployeesPageState extends State<EmployeesPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(width: double.infinity, child: editButton),
-                      const SizedBox(height: 8),
-                      SizedBox(width: double.infinity, child: toggleButton),
+                      if (isAdmin && editButton != null) ...[
+                        SizedBox(width: double.infinity, child: editButton),
+                        const SizedBox(height: 8),
+                      ],
+                      if (isAdmin && toggleButton != null)
+                        SizedBox(width: double.infinity, child: toggleButton),
                     ],
                   ),
                 ),
@@ -605,11 +623,23 @@ class _EmployeesPageState extends State<EmployeesPage> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Close'),
             ),
-            toggleButton,
-            editButton,
+            if (isAdmin && toggleButton != null) toggleButton,
+            if (isAdmin && editButton != null) editButton,
           ],
         );
       },
+    );
+  }
+
+  // ─── Admin: earnings breakdown sheet for one employee ──────────────────────
+  void _showEarningsDialog(BuildContext context, EmployeeEntity emp) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _EmployeeEarningsSheet(employee: emp),
     );
   }
 
@@ -704,6 +734,20 @@ class _EmployeesPageState extends State<EmployeesPage> {
         }
 
         final isAdmin = authState.user.isAdmin;
+
+        if (!isAdmin) {
+          return const Scaffold(
+            body: Center(
+              child: Padding(
+                padding: EdgeInsets.all(32),
+                child: Text(
+                  'Access Denied. Employee management is available to administrators only.',
+                  style: TextStyle(color: _muted, fontSize: 16),
+                ),
+              ),
+            ),
+          );
+        }
 
         return Scaffold(
           body: BlocConsumer<EmployeeBloc, EmployeeState>(
@@ -926,6 +970,7 @@ class _EmployeesPageState extends State<EmployeesPage> {
                       shown,
                       displayState.installationCounts,
                       isMobile: isMobile,
+                      isAdmin: isAdmin,
                     ),
                   ],
                 ),
@@ -943,6 +988,7 @@ class _EmployeesPageState extends State<EmployeesPage> {
     List<EmployeeEntity> employees,
     Map<String, int> installationCounts, {
     required bool isMobile,
+    required bool isAdmin,
   }) {
     if (employees.isEmpty) {
       return Container(
@@ -963,7 +1009,8 @@ class _EmployeesPageState extends State<EmployeesPage> {
       return EmployeeCardList(
         employees: employees,
         installationCounts: installationCounts,
-        onViewDetail: (emp) => _showEmployeeDetailsDialog(context, emp),
+        onViewDetail: (emp) =>
+            _showEmployeeDetailsDialog(context, emp, isAdmin: isAdmin),
         onEdit: (emp) => _showAddEditEmployeeDialog(context, emp),
         onToggleStatus: (emp) => _confirmToggleStatus(context, emp),
       );
@@ -976,7 +1023,11 @@ class _EmployeesPageState extends State<EmployeesPage> {
         border: Border.all(color: _border),
       ),
       clipBehavior: Clip.antiAlias,
-      child: _buildEmployeesTable(employees, installationCounts),
+      child: _buildEmployeesTable(
+        employees,
+        installationCounts,
+        isAdmin: isAdmin,
+      ),
     );
   }
 
@@ -1018,8 +1069,9 @@ class _EmployeesPageState extends State<EmployeesPage> {
   /// Desktop table: fills the full width.
   Widget _buildEmployeesTable(
     List<EmployeeEntity> employees,
-    Map<String, int> installationCounts,
-  ) {
+    Map<String, int> installationCounts, {
+    required bool isAdmin,
+  }) {
     return LayoutBuilder(
       builder: (context, c) {
         final width = c.maxWidth < 860 ? 860.0 : c.maxWidth;
@@ -1041,6 +1093,7 @@ class _EmployeesPageState extends State<EmployeesPage> {
                   _employeeRow(
                     employees[i],
                     installationCounts[employees[i].id] ?? 0,
+                    isAdmin: isAdmin,
                     last: i == employees.length - 1,
                   ),
               ],
@@ -1051,7 +1104,12 @@ class _EmployeesPageState extends State<EmployeesPage> {
     );
   }
 
-  Widget _employeeRow(EmployeeEntity emp, int subs, {required bool last}) {
+  Widget _employeeRow(
+    EmployeeEntity emp,
+    int subs, {
+    required bool isAdmin,
+    required bool last,
+  }) {
     final isInactive = emp.status == EmployeeStatus.inactive;
     final statusColor = isInactive
         ? AppTheme.errorColor
@@ -1059,7 +1117,7 @@ class _EmployeesPageState extends State<EmployeesPage> {
 
     return _tableRow([
       InkWell(
-        onTap: () => _showEmployeeDetailsDialog(context, emp),
+        onTap: () => _showEmployeeDetailsDialog(context, emp, isAdmin: isAdmin),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1128,12 +1186,31 @@ class _EmployeesPageState extends State<EmployeesPage> {
             onPressed: () => _showAddEditEmployeeDialog(context, emp),
             child: const Text('Edit'),
           ),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              foregroundColor: _accent,
+              side: const BorderSide(color: _accent),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+            onPressed: () => _showEarningsDialog(context, emp),
+            child: const Text('Earnings'),
+          ),
           PopupMenuButton<String>(
             tooltip: 'More actions',
             icon: const Icon(Icons.more_horiz),
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             onSelected: (v) {
-              if (v == 'view') _showEmployeeDetailsDialog(context, emp);
+              if (v == 'view') {
+                _showEmployeeDetailsDialog(context, emp, isAdmin: isAdmin);
+              }
               if (v == 'toggle') _confirmToggleStatus(context, emp);
             },
             itemBuilder: (_) => [
@@ -1152,5 +1229,312 @@ class _EmployeesPageState extends State<EmployeesPage> {
         ],
       ),
     ], last: last);
+  }
+}
+
+// ─── Admin earnings breakdown bottom sheet ──────────────────────────────────
+
+class _EmployeeEarningsSheet extends StatefulWidget {
+  final EmployeeEntity employee;
+  const _EmployeeEarningsSheet({required this.employee});
+
+  @override
+  State<_EmployeeEarningsSheet> createState() => _EmployeeEarningsSheetState();
+}
+
+class _EmployeeEarningsSheetState extends State<_EmployeeEarningsSheet> {
+  static const _accent = Color(0xFF0F766E);
+  static const _ink = Color(0xFF14213D);
+  static const _muted = Color(0xFF5B6472);
+  static const _border = Color(0xFFE3E6EB);
+
+  late DateTime _month;
+  bool _loading = true;
+  String? _error;
+  double _baseSalary = 0;
+  List<EmployeeEarningModel> _earnings = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+    _load();
+  }
+
+  String get _monthKey => BillingCycle.monthKey(_month);
+
+  void _shiftMonth(int delta) {
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+      _loading = true;
+      _error = null;
+    });
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final results = await Future.wait([
+        GetIt.I<GetEmployeeBaseSalary>()(widget.employee.id),
+        GetIt.I<GetEarningsByEmployeeMonth>()(widget.employee.id, _monthKey),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _baseSalary = results[0] as double;
+        _earnings = results[1] as List<EmployeeEarningModel>;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  String _rs(double amount) {
+    final digits = amount.round().toString();
+    final withCommas = digits.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (m) => ',',
+    );
+    return 'Rs $withCommas';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final earnedEntries =
+        _earnings.where((e) => e.status == EarningStatus.earned).toList();
+    final installEarnings =
+        earnedEntries.fold<double>(0, (s, e) => s + e.amount);
+    final total = _baseSalary + installEarnings;
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      builder: (_, scrollController) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            // Handle bar
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: _border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            // Title
+            Text(
+              '${widget.employee.name} · Earnings',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: _ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              widget.employee.designation,
+              style: const TextStyle(fontSize: 13, color: _muted),
+            ),
+            const SizedBox(height: 20),
+
+            // Month selector
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: () => _shiftMonth(-1),
+                ),
+                Text(
+                  BillingCycle.formatMonthKey(_monthKey),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: _ink,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: () => _shiftMonth(1),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            if (_loading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
+            else if (_error != null)
+              Text(_error!, style: const TextStyle(color: Colors.red))
+            else ...[
+              // Summary row
+              Row(
+                children: [
+                  Expanded(child: _SummaryTile('Base salary', _rs(_baseSalary))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _SummaryTile(
+                      'Installation earnings',
+                      _rs(installEarnings),
+                      sub: '${earnedEntries.length} job(s)',
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _SummaryTile(
+                      'Total pay',
+                      _rs(total),
+                      highlight: true,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              // Earnings list
+              if (earnedEntries.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'No installation earnings for this month.',
+                    style: TextStyle(color: _muted),
+                  ),
+                )
+              else
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: _border),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < earnedEntries.length; i++) ...[
+                        if (i > 0)
+                          const Divider(height: 1, color: _border),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      earnedEntries[i].customerName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: _ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${earnedEntries[i].createdAt.day}/'
+                                      '${earnedEntries[i].createdAt.month}/'
+                                      '${earnedEntries[i].createdAt.year}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: _muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(
+                                _rs(earnedEntries[i].amount),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: _accent,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  static const _accent = Color(0xFF0F766E);
+  static const _ink = Color(0xFF14213D);
+  static const _muted = Color(0xFF5B6472);
+  static const _border = Color(0xFFE3E6EB);
+
+  final String label;
+  final String value;
+  final String? sub;
+  final bool highlight;
+  const _SummaryTile(this.label, this.value, {this.sub, this.highlight = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: highlight ? _accent : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: highlight ? _accent : _border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: highlight ? Colors.white70 : _muted,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: highlight ? Colors.white : _ink,
+            ),
+          ),
+          if (sub != null)
+            Text(
+              sub!,
+              style: TextStyle(
+                fontSize: 11,
+                color: highlight ? Colors.white60 : _muted,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

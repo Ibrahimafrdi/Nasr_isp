@@ -465,4 +465,40 @@ void main() {
 
     expect(outcome.renewedUntil, DateTime(2026, 2, 28, 12, 0));
   });
+
+  test('changing package during renewal updates packageId, monthlyBill, and cost',
+      () async {
+    final payments = _FakePaymentRepository();
+    final customers = _FakeCustomerRepository();
+    final pkg2 = PackageEntity(
+      id: 'pkg2',
+      name: 'Fiber 40',
+      speedMbps: 40,
+      price: 4500,
+      costPrice: 1800,
+      connectionType: ConnectionType.opticalFibre,
+      isActive: true,
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+    );
+    final outcome = await _useCase(
+      payments: payments,
+      customers: customers,
+      packages: _FakePackageRepository([_package(), pkg2]),
+    )(
+      customer: _customer(packageId: 'pkg1', monthlyBill: 3000),
+      amountReceived: 4500,
+      renewalDate: DateTime(2026, 8, 10),
+      method: 'cash',
+      newPackageId: 'pkg2',
+      newMonthlyBill: 4500,
+    );
+
+    expect(outcome.customer.packageId, 'pkg2');
+    expect(outcome.customer.monthlyBill, 4500);
+    expect(outcome.payment.amount, 4500);
+    expect(outcome.payment.paidAmount, 4500);
+    expect(outcome.payment.packageCostAtBilling, 1800);
+    expect(outcome.isPaidInFull, isTrue);
+  });
 }

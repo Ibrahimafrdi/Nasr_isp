@@ -257,6 +257,33 @@ enum InstallationStatus {
   String get displayName => label;
 }
 
+/// Technician earning status (labour credited from a completed installation).
+/// Defined ONCE here. Do not re-declare it anywhere else.
+enum EarningStatus {
+  earned,
+  reversed;
+
+  String get label {
+    switch (this) {
+      case EarningStatus.earned:
+        return 'Earned';
+      case EarningStatus.reversed:
+        return 'Reversed';
+    }
+  }
+
+  String get displayName => label;
+
+  /// Normalize unknown strings on read; defaults to [earned].
+  static EarningStatus fromString(String? value) {
+    if (value == null || value.isEmpty) return EarningStatus.earned;
+    return EarningStatus.values.firstWhere(
+      (e) => e.name == value || e.label.toLowerCase() == value.toLowerCase(),
+      orElse: () => EarningStatus.earned,
+    );
+  }
+}
+
 /// Employee status
 enum EmployeeStatus {
   active,
@@ -412,4 +439,3 @@ enum ComplaintStatus {
 
   String get displayName => label;
 }
-

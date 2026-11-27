@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nasr_isp/features/suppliers/domain/entities/supplier_entity.dart';
 import 'package:nasr_isp/features/suppliers/domain/usecases/add_supplier.dart';
 import 'package:nasr_isp/features/suppliers/domain/usecases/add_supplier_payment.dart';
 import 'package:nasr_isp/features/suppliers/domain/usecases/cancel_purchase.dart';
@@ -26,7 +27,7 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     required this.getSupplierDetail,
     required this.addSupplierPayment,
     required this.cancelPurchase,
-  }) : super(SupplierInitial()) {
+  }) : super(const SupplierInitial()) {
     on<LoadSuppliersEvent>(_onLoadSuppliers);
     on<LoadSupplierDetailEvent>(_onLoadSupplierDetail);
     on<AddSupplierEvent>(_onAddSupplier);
@@ -36,16 +37,50 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     on<CancelPurchaseEvent>(_onCancelPurchase);
   }
 
+  // ── Helpers ────────────────────────────────────────────────────────────
+  // Always read `state` at emit time (not before an await) so a handler
+  // never overwrites data that another handler loaded in the meantime.
+
+  SupplierLoading _loading() =>
+      SupplierLoading(suppliers: state.suppliers, detail: state.detail);
+
+  SupplierError _error(Object e) => SupplierError(
+    e.toString(),
+    suppliers: state.suppliers,
+    detail: state.detail,
+  );
+
+  /// Replaces one supplier inside the cached list (no extra Firestore read).
+  List<SupplierEntity> _withUpdated(
+    List<SupplierEntity> list,
+    SupplierEntity updated,
+  ) => list.map((s) => s.id == updated.id ? updated : s).toList();
+
+  Future<void> _reloadDetail(
+    String supplierId,
+    Emitter<SupplierState> emit,
+  ) async {
+    final detail = await getSupplierDetail(supplierId);
+    emit(
+      SupplierDetailLoaded(
+        detail,
+        suppliers: _withUpdated(state.suppliers, detail.supplier),
+      ),
+    );
+  }
+
+  // ── Handlers ───────────────────────────────────────────────────────────
+
   Future<void> _onLoadSuppliers(
     LoadSuppliersEvent event,
     Emitter<SupplierState> emit,
   ) async {
-    emit(SupplierLoading());
+    emit(_loading());
     try {
       final list = await getSuppliers(activeOnly: event.activeOnly);
-      emit(SuppliersLoaded(list));
+      emit(SuppliersLoaded(list, detail: state.detail));
     } catch (e) {
-      emit(SupplierError(e.toString()));
+      emit(_error(e));
     }
   }
 
@@ -53,12 +88,11 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     LoadSupplierDetailEvent event,
     Emitter<SupplierState> emit,
   ) async {
-    emit(SupplierLoading());
+    emit(_loading());
     try {
-      final detail = await getSupplierDetail(event.supplierId);
-      emit(SupplierDetailLoaded(detail));
+      await _reloadDetail(event.supplierId, emit);
     } catch (e) {
-      emit(SupplierError(e.toString()));
+      emit(_error(e));
     }
   }
 
@@ -66,14 +100,21 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     AddSupplierEvent event,
     Emitter<SupplierState> emit,
   ) async {
-    emit(SupplierLoading());
+    emit(_loading());
     try {
       final newId = await addSupplier(event.supplier);
-      emit(SupplierActionSuccess('Supplier added successfully', createdSupplierId: newId));
+      emit(
+        SupplierActionSuccess(
+          'Supplier added successfully',
+          createdSupplierId: newId,
+          suppliers: state.suppliers,
+          detail: state.detail,
+        ),
+      );
       final list = await getSuppliers();
-      emit(SuppliersLoaded(list));
+      emit(SuppliersLoaded(list, detail: state.detail));
     } catch (e) {
-      emit(SupplierError(e.toString()));
+      emit(_error(e));
     }
   }
 
@@ -81,14 +122,19 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     UpdateSupplierEvent event,
     Emitter<SupplierState> emit,
   ) async {
-    emit(SupplierLoading());
+    emit(_loading());
     try {
       await updateSupplier(event.supplier);
-      emit(const SupplierActionSuccess('Supplier updated successfully'));
-      final detail = await getSupplierDetail(event.supplier.id);
-      emit(SupplierDetailLoaded(detail));
+      emit(
+        SupplierActionSuccess(
+          'Supplier updated successfully',
+          suppliers: state.suppliers,
+          detail: state.detail,
+        ),
+      );
+      await _reloadDetail(event.supplier.id, emit);
     } catch (e) {
-      emit(SupplierError(e.toString()));
+      emit(_error(e));
     }
   }
 
@@ -96,14 +142,23 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     DeactivateSupplierEvent event,
     Emitter<SupplierState> emit,
   ) async {
-    emit(SupplierLoading());
+    emit(_loading());
     try {
       await deactivateSupplier(event.supplierId);
-      emit(const SupplierActionSuccess('Supplier deactivated successfully'));
+      emit(
+        SupplierActionSuccess(
+          'Supplier deactivated successfully',
+          suppliers: state.suppliers,
+          detail: state.detail,
+        ),
+      );
       final list = await getSuppliers();
-      emit(SuppliersLoaded(list));
+      // Reload the detail too, so the detail page shows "Inactive"
+      // instead of "Failed to load supplier details".
+      final detail = await getSupplierDetail(event.supplierId);
+      emit(SuppliersLoaded(list, detail: detail));
     } catch (e) {
-      emit(SupplierError(e.toString()));
+      emit(_error(e));
     }
   }
 
@@ -111,7 +166,7 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     AddSupplierPaymentEvent event,
     Emitter<SupplierState> emit,
   ) async {
-    emit(SupplierLoading());
+    emit(_loading());
     try {
       await addSupplierPayment(
         supplierId: event.supplierId,
@@ -121,11 +176,16 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
         date: event.date,
         notes: event.notes,
       );
-      emit(const SupplierActionSuccess('Payment recorded successfully'));
-      final detail = await getSupplierDetail(event.supplierId);
-      emit(SupplierDetailLoaded(detail));
+      emit(
+        SupplierActionSuccess(
+          'Payment recorded successfully',
+          suppliers: state.suppliers,
+          detail: state.detail,
+        ),
+      );
+      await _reloadDetail(event.supplierId, emit);
     } catch (e) {
-      emit(SupplierError(e.toString()));
+      emit(_error(e));
     }
   }
 
@@ -133,15 +193,19 @@ class SupplierBloc extends Bloc<SupplierEvent, SupplierState> {
     CancelPurchaseEvent event,
     Emitter<SupplierState> emit,
   ) async {
-    emit(SupplierLoading());
+    emit(_loading());
     try {
       await cancelPurchase(event.purchaseId, performedBy: event.performedBy);
-      emit(const SupplierActionSuccess('Purchase cancelled successfully'));
-      final detail = await getSupplierDetail(event.supplierId);
-      emit(SupplierDetailLoaded(detail));
+      emit(
+        SupplierActionSuccess(
+          'Purchase cancelled successfully',
+          suppliers: state.suppliers,
+          detail: state.detail,
+        ),
+      );
+      await _reloadDetail(event.supplierId, emit);
     } catch (e) {
-      emit(SupplierError(e.toString()));
+      emit(_error(e));
     }
   }
 }
-

@@ -57,14 +57,17 @@ GoRouter createAppRouter(AuthBloc authBloc) {
               GoRoute(
                 path: 'add',
                 builder: (context, state) => const AddCustomerChoicePage(),
+                redirect: _adminOnlyRedirect,
                 routes: [
                   GoRoute(
                     path: 'existing',
                     builder: (context, state) => const AddCustomerPage(),
+                    redirect: _adminOnlyRedirect,
                   ),
                   GoRoute(
                     path: 'new',
                     builder: (context, state) => const NewCustomerInstallationPage(),
+                    redirect: _adminOnlyRedirect,
                   ),
                 ],
               ),

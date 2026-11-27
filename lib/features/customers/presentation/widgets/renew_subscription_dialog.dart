@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nasr_isp/core/constants/app_constants.dart';
 import 'package:nasr_isp/core/finance/index.dart';
 import 'package:nasr_isp/core/theme/app_colors.dart';
 import 'package:nasr_isp/core/theme/app_theme.dart';
 import 'package:nasr_isp/core/utils/input_formatters.dart';
 import 'package:nasr_isp/core/utils/utils.dart';
 import 'package:nasr_isp/features/customers/presentation/bloc/customers_bloc.dart';
+import 'package:nasr_isp/features/packages/domain/entities/package_entity.dart';
+import 'package:nasr_isp/features/packages/presentation/bloc/packages_bloc.dart';
+import 'package:nasr_isp/features/packages/presentation/bloc/packages_state.dart';
 import 'package:nasr_isp/shared/models/models.dart';
 import 'package:nasr_isp/shared/utils/responsive.dart';
 
 /// Collects a month's subscription payment and extends the customer's expiry.
 ///
-/// Deliberately narrower than the general "add payment" form it replaces: the
-/// customer is fixed, the amount is anchored to their monthly bill, and the
-/// new expiry is shown before the operator commits. There is nothing here to
-/// pick wrong.
+/// Allows changing the customer's package during renewal; when changed, the
+/// standard bill and collected amount default to the new package's price.
 Future<void> showRenewSubscriptionDialog(
   BuildContext context, {
   required CustomerModel customer,
@@ -22,12 +24,23 @@ Future<void> showRenewSubscriptionDialog(
   DateTime Function() clock = DateTime.now,
 }) {
   final isMobileDialog = Responsive.isMobile(context);
+  List<PackageEntity> packages = const [];
+  try {
+    final pkgState = context.read<PackagesBloc>().state;
+    if (pkgState is PackagesLoaded) {
+      packages = pkgState.packages;
+    }
+  } catch (_) {
+    // PackagesBloc may not be mounted in isolated widget tests.
+  }
+
   return showDialog<void>(
     context: context,
     useSafeArea: !isMobileDialog,
     builder: (_) => _RenewSubscriptionDialog(
       customer: customer,
       packageName: packageName,
+      packages: packages,
       // The parent's context owns CustomersBloc; the dialog route does not.
       customersBloc: context.read<CustomersBloc>(),
       clock: clock,
@@ -39,6 +52,7 @@ Future<void> showRenewSubscriptionDialog(
 class _RenewSubscriptionDialog extends StatefulWidget {
   final CustomerModel customer;
   final String packageName;
+  final List<PackageEntity> packages;
   final CustomersBloc customersBloc;
   final DateTime Function() clock;
   final bool isMobileDialog;
@@ -46,6 +60,7 @@ class _RenewSubscriptionDialog extends StatefulWidget {
   const _RenewSubscriptionDialog({
     required this.customer,
     required this.packageName,
+    required this.packages,
     required this.customersBloc,
     required this.clock,
     required this.isMobileDialog,
@@ -60,6 +75,9 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _amountController;
   late DateTime _renewalDate;
+  String? _selectedPackageId;
+  late double _effectiveMonthlyBill;
+  late List<PackageEntity> _availablePackages;
   String _method = 'cash';
   String _notes = '';
   bool _isSubmitting = false;
@@ -69,9 +87,61 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
   void initState() {
     super.initState();
     _renewalDate = BillingCycle.dateOnly(widget.clock());
+    _selectedPackageId = widget.customer.packageId;
+    _effectiveMonthlyBill = widget.customer.monthlyBill;
     _amountController = TextEditingController(
       text: widget.customer.monthlyBill.toStringAsFixed(0),
     );
+    _availablePackages = _filterPackages();
+  }
+
+  List<PackageEntity> _filterPackages() {
+    if (widget.packages.isEmpty) return const [];
+    final connType = widget.customer.connectionType == 'fiber'
+        ? ConnectionType.opticalFibre
+        : ConnectionType.wireless;
+    final matching = widget.packages
+        .where(
+          (p) =>
+              (p.isActive && p.matchesConnectionType(connType)) ||
+              p.id == widget.customer.packageId,
+        )
+        .toList();
+    if (matching.isNotEmpty) return matching;
+    return widget.packages
+        .where((p) => p.isActive || p.id == widget.customer.packageId)
+        .toList();
+  }
+
+  bool get _packageChanged =>
+      _selectedPackageId != null &&
+      _selectedPackageId != widget.customer.packageId;
+
+  String get _selectedPackageName {
+    if (_selectedPackageId == null) return widget.packageName;
+    for (final p in _availablePackages) {
+      if (p.id == _selectedPackageId) return p.name;
+    }
+    return widget.packageName;
+  }
+
+  void _onPackageChanged(String? newId) {
+    if (newId == null || newId == _selectedPackageId) return;
+    PackageEntity? picked;
+    for (final p in _availablePackages) {
+      if (p.id == newId) {
+        picked = p;
+        break;
+      }
+    }
+    if (picked == null) return;
+    setState(() {
+      _selectedPackageId = newId;
+      _effectiveMonthlyBill = newId == widget.customer.packageId
+          ? widget.customer.monthlyBill
+          : picked!.price;
+      _amountController.text = _effectiveMonthlyBill.toStringAsFixed(0);
+    });
   }
 
   @override
@@ -103,6 +173,8 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
         method: _method,
         notes: _notes.trim().isEmpty ? null : _notes.trim(),
         updateMonthlyBill: _updateMonthlyBill,
+        newPackageId: _packageChanged ? _selectedPackageId : null,
+        newMonthlyBill: _packageChanged ? _effectiveMonthlyBill : null,
       ),
     );
 
@@ -133,7 +205,7 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
     final until = DateTimeUtils.formatDate(outcome.renewedUntil ?? _newExpiry);
     final String message;
     if (outcome.isPaidInFull) {
-      if (_enteredAmount > widget.customer.monthlyBill) {
+      if (_enteredAmount > _effectiveMonthlyBill) {
         message = '${widget.customer.name} renewed through $until '
             'with ${DateTimeUtils.formatCurrency(_enteredAmount)} collected.';
       } else {
@@ -225,9 +297,14 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
   }
 
   Widget _form() {
-    final bill = widget.customer.monthlyBill;
+    final bill = _effectiveMonthlyBill;
     final shortfall = (bill - _enteredAmount).clamp(0.0, double.infinity);
     final extra = (_enteredAmount - bill).clamp(0.0, double.infinity);
+
+    final dropdownValue =
+        _availablePackages.any((p) => p.id == _selectedPackageId)
+            ? _selectedPackageId
+            : null;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -235,6 +312,32 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
       children: [
         _currentPeriodSummary(),
         const Divider(height: 24),
+
+        if (_availablePackages.isNotEmpty) ...[
+          DropdownButtonFormField<String>(
+            value: dropdownValue,
+            isExpanded: true,
+            decoration: InputDecoration(
+              labelText: 'Package',
+              helperText: _packageChanged
+                  ? 'Switching from ${widget.packageName} to $_selectedPackageName'
+                  : null,
+            ),
+            items: _availablePackages
+                .map(
+                  (pkg) => DropdownMenuItem<String>(
+                    value: pkg.id,
+                    child: Text(
+                      '${pkg.name} (${DateTimeUtils.formatCurrency(pkg.price)})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: _onPackageChanged,
+          ),
+          const SizedBox(height: 16),
+        ],
 
         TextFormField(
           controller: _amountController,
@@ -346,11 +449,17 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _summaryRow(Icons.speed, 'Package', widget.packageName),
+        _summaryRow(
+          Icons.speed,
+          _packageChanged ? 'New Package' : 'Package',
+          _selectedPackageName,
+          valueColor: _packageChanged ? AppColors.primaryBlue : null,
+        ),
         _summaryRow(
           Icons.receipt_long,
-          'Monthly Bill',
-          DateTimeUtils.formatCurrency(widget.customer.monthlyBill),
+          _packageChanged ? 'New Monthly Bill' : 'Monthly Bill',
+          DateTimeUtils.formatCurrency(_effectiveMonthlyBill),
+          valueColor: _packageChanged ? AppColors.primaryBlue : null,
         ),
         _summaryRow(
           Icons.event_busy,
@@ -503,7 +612,7 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Collecting ${DateTimeUtils.formatCurrency(_enteredAmount)} against standard monthly bill of ${DateTimeUtils.formatCurrency(widget.customer.monthlyBill)}. The full ${DateTimeUtils.formatCurrency(_enteredAmount)} will be recorded as collected revenue.',
+                  'Collecting ${DateTimeUtils.formatCurrency(_enteredAmount)} against standard monthly bill of ${DateTimeUtils.formatCurrency(_effectiveMonthlyBill)}. The full ${DateTimeUtils.formatCurrency(_enteredAmount)} will be recorded as collected revenue.',
                   style: TextStyle(
                     fontSize: 11.5,
                     color: AppColors.primaryBlue.withValues(alpha: 0.9),

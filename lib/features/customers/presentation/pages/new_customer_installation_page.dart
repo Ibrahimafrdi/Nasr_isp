@@ -478,8 +478,52 @@ class _NewCustomerInstallationPageState
         }
 
         final isAdmin = authState.user.isAdmin;
+        if (!isAdmin) {
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.lock_outline, size: 64, color: AppTheme.errorColor),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Access Denied',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Adding customers is restricted to administrators.',
+                    style: TextStyle(color: AppTheme.mediumGray),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () => context.go(RoutePaths.customers),
+                    child: const Text('Back to Customers'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
 
-        return BlocBuilder<PackagesBloc, PackagesState>(
+        return BlocConsumer<PackagesBloc, PackagesState>(
+          listener: (context, packagesState) {
+            if (_selectedPackageId == null && packagesState is PackagesLoaded) {
+              final matching = packagesState.packages
+                  .where((p) =>
+                      p.isActive && p.matchesConnectionType(_connectionType))
+                  .toList();
+              if (matching.isNotEmpty) {
+                setState(() {
+                  _selectedPackageId = matching.first.id;
+                  _monthlyBillController.text = matching.first.price.toString();
+                });
+              }
+            }
+          },
           builder: (context, packagesState) {
             final availablePackages = packagesState is PackagesLoaded
                 ? packagesState.packages
@@ -821,6 +865,12 @@ class _NewCustomerInstallationPageState
     BuildContext context,
     List<PackageEntity> availablePackages,
   ) {
+    final filteredPackages = availablePackages
+        .where((pkg) =>
+            (pkg.isActive || pkg.id == _selectedPackageId) &&
+            pkg.matchesConnectionType(_connectionType))
+        .toList();
+
     return _buildSectionCard(
       context: context,
       number: '2',
@@ -850,7 +900,21 @@ class _NewCustomerInstallationPageState
             selected: {_connectionType},
             onSelectionChanged: (Set<ConnectionType> newSelection) {
               final val = newSelection.first;
-              setState(() => _connectionType = val);
+              setState(() {
+                _connectionType = val;
+                final matching = availablePackages
+                    .where((p) => p.isActive && p.matchesConnectionType(val))
+                    .toList();
+                if (!matching.any((p) => p.id == _selectedPackageId)) {
+                  if (matching.isNotEmpty) {
+                    _selectedPackageId = matching.first.id;
+                    _monthlyBillController.text =
+                        matching.first.price.toString();
+                  } else {
+                    _selectedPackageId = null;
+                  }
+                }
+              });
               _autoFillItemsForConnectionType(val);
             },
             style: SegmentedButton.styleFrom(
@@ -865,7 +929,12 @@ class _NewCustomerInstallationPageState
           ),
           const SizedBox(height: 20),
           DropdownButtonFormField<String>(
-            initialValue: _selectedPackageId,
+            key: ValueKey(
+              'install_pkg_${_connectionType.name}_$_selectedPackageId',
+            ),
+            value: filteredPackages.any((p) => p.id == _selectedPackageId)
+                ? _selectedPackageId
+                : null,
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Select Internet Package *',
@@ -875,7 +944,7 @@ class _NewCustomerInstallationPageState
                 vertical: 14,
               ),
             ),
-            items: availablePackages.map((pkg) {
+            items: filteredPackages.map((pkg) {
               return DropdownMenuItem(
                 value: pkg.id,
                 child: Row(
@@ -896,7 +965,7 @@ class _NewCustomerInstallationPageState
                 ),
               );
             }).toList(),
-            onChanged: (val) => _onPackageChanged(val, availablePackages),
+            onChanged: (val) => _onPackageChanged(val, filteredPackages),
             validator: (v) =>
                 (v == null || v.isEmpty) ? 'Select an internet package' : null,
           ),

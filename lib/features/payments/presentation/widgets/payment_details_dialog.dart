@@ -314,37 +314,39 @@ class _PaymentDetailsContent extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Ledger Breakdown Table
-          Text(
-            'Ledger Summary',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: AppColors.charcoal,
+          // Ledger Breakdown Table (Admin Only)
+          if (isAdmin) ...[
+            Text(
+              'Ledger Summary',
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.charcoal,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _ReceiptRow(
-            label: 'Total Invoiced (Billed)',
-            value: DateTimeUtils.formatCurrency(payment.amount),
-            isBold: true,
-          ),
-          _ReceiptRow(
-            label: 'Amount Collected (Paid)',
-            value: DateTimeUtils.formatCurrency(payment.paidAmount),
-            valueColor: AppColors.successGreen,
-            isBold: true,
-          ),
-          const Divider(height: 16, color: AppColors.lightGray),
-          _ReceiptRow(
-            label: 'Outstanding Balance Due',
-            value: DateTimeUtils.formatCurrency(payment.remainingAmount),
-            valueColor: payment.remainingAmount > 0
-                ? AppColors.errorRed
-                : AppColors.successGreen,
-            isBold: true,
-          ),
-          const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
+            _ReceiptRow(
+              label: 'Total Invoiced (Billed)',
+              value: DateTimeUtils.formatCurrency(payment.amount),
+              isBold: true,
+            ),
+            _ReceiptRow(
+              label: 'Amount Collected (Paid)',
+              value: DateTimeUtils.formatCurrency(payment.paidAmount),
+              valueColor: AppColors.successGreen,
+              isBold: true,
+            ),
+            const Divider(height: 16, color: AppColors.lightGray),
+            _ReceiptRow(
+              label: 'Outstanding Balance Due',
+              value: DateTimeUtils.formatCurrency(payment.remainingAmount),
+              valueColor: payment.remainingAmount > 0
+                  ? AppColors.errorRed
+                  : AppColors.successGreen,
+              isBold: true,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
 
           // Metadata Details
           Text(
@@ -413,57 +415,18 @@ class _PaymentDetailsContent extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
 
           // Action Button Row
-          if (payment.paidAmount > 0) ...[
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => _openPdf(context),
-                icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
-                label: const Text('Print / Save PDF Receipt'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.charcoal,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    final buffer = StringBuffer();
-                    buffer.writeln('---ISP NASR PAYMENT RECEIPT ---');
-                    buffer.writeln('Customer: ${payment.customerName}');
-                    buffer.writeln('Cycle: ${payment.billingMonth ?? "N/A"}');
-                    buffer.writeln(
-                      'Billed: ${DateTimeUtils.formatCurrency(payment.amount)}',
-                    );
-                    buffer.writeln(
-                      'Collected: ${DateTimeUtils.formatCurrency(payment.paidAmount)}',
-                    );
-                    buffer.writeln(
-                      'Balance Due: ${DateTimeUtils.formatCurrency(payment.remainingAmount)}',
-                    );
-                    buffer.writeln('Method: ${_methodDisplay(payment.method)}');
-                    buffer.writeln('Status: ${payment.status.toUpperCase()}');
-                    _copyToClipboard(
-                      context,
-                      buffer.toString(),
-                      'Receipt details',
-                    );
-                  },
-                  icon: const Icon(Icons.copy_rounded, size: 16),
-                  label: const Text('Copy Receipt'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.charcoal,
-                    side: const BorderSide(color: AppColors.lightGray),
+          if (isAdmin) ...[
+            if (payment.paidAmount > 0) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _openPdf(context),
+                  icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
+                  label: const Text('Print / Save PDF Receipt'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.charcoal,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -471,17 +434,39 @@ class _PaymentDetailsContent extends StatelessWidget {
                   ),
                 ),
               ),
-              if (isAdmin && !isPaid && onSettle != null) ...[
-                const SizedBox(width: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            Row(
+              children: [
                 Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: onSettle,
-                    icon: const Icon(Icons.payments_rounded, size: 16),
-                    label: const Text('Settle Balance'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      final buffer = StringBuffer();
+                      buffer.writeln('---ISP NASR PAYMENT RECEIPT ---');
+                      buffer.writeln('Customer: ${payment.customerName}');
+                      buffer.writeln('Cycle: ${payment.billingMonth ?? "N/A"}');
+                      buffer.writeln(
+                        'Billed: ${DateTimeUtils.formatCurrency(payment.amount)}',
+                      );
+                      buffer.writeln(
+                        'Collected: ${DateTimeUtils.formatCurrency(payment.paidAmount)}',
+                      );
+                      buffer.writeln(
+                        'Balance Due: ${DateTimeUtils.formatCurrency(payment.remainingAmount)}',
+                      );
+                      buffer.writeln('Method: ${_methodDisplay(payment.method)}');
+                      buffer.writeln('Status: ${payment.status.toUpperCase()}');
+                      _copyToClipboard(
+                        context,
+                        buffer.toString(),
+                        'Receipt details',
+                      );
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 16),
+                    label: const Text('Copy Receipt'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.charcoal,
+                      side: const BorderSide(color: AppColors.lightGray),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -489,9 +474,44 @@ class _PaymentDetailsContent extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (!isPaid && onSettle != null) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: onSettle,
+                      icon: const Icon(Icons.payments_rounded, size: 16),
+                      label: const Text('Settle Balance'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryBlue,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
+            ),
+          ] else ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.charcoal,
+                  side: const BorderSide(color: AppColors.lightGray),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text('Close'),
+              ),
+            ),
+          ],
         ],
       ),
     );

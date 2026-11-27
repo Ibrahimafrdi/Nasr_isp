@@ -291,9 +291,29 @@ class PaginationBar extends StatelessWidget {
     List<String>? filterStatuses,
   }) : super(key: key);
 
+  /// Build the list of page indices / -1 for ellipsis to display.
+  List<int> _pageWindow() {
+    if (totalPages <= 7) {
+      return List.generate(totalPages, (i) => i + 1);
+    }
+    final pages = <int>[];
+    // Always show first page
+    pages.add(1);
+    final start = (currentPage - 2).clamp(2, totalPages - 3);
+    final end = (currentPage + 2).clamp(4, totalPages - 1);
+    if (start > 2) pages.add(-1); // left ellipsis
+    for (int p = start; p <= end; p++) { pages.add(p); }
+    if (end < totalPages - 1) pages.add(-1); // right ellipsis
+    // Always show last page
+    pages.add(totalPages);
+    return pages;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final window = _pageWindow();
     return Row(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton(
@@ -302,22 +322,34 @@ class PaginationBar extends StatelessWidget {
               ? () => onPageChanged(currentPage - 1)
               : null,
         ),
-        ...List.generate(totalPages, (index) {
-          final page = index + 1;
+        ...window.map((page) {
+          if (page == -1) {
+            // Ellipsis
+            return const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 2),
+              child: Text('…', style: TextStyle(fontSize: 16)),
+            );
+          }
+          final isActive = page == currentPage;
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: page == currentPage
-                    ? AppTheme.primaryColor
-                    : AppTheme.surfaceVariant,
-                foregroundColor: page == currentPage
-                    ? AppTheme.whiteColor
-                    : AppTheme.darkGray,
-                minimumSize: const Size(40, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isActive
+                      ? AppTheme.primaryColor
+                      : AppTheme.surfaceVariant,
+                  foregroundColor: isActive
+                      ? AppTheme.whiteColor
+                      : AppTheme.darkGray,
+                  minimumSize: const Size(40, 40),
+                  padding: EdgeInsets.zero,
+                ),
+                onPressed: () => onPageChanged(page),
+                child: Text('$page'),
               ),
-              onPressed: () => onPageChanged(page),
-              child: Text('$page'),
             ),
           );
         }),

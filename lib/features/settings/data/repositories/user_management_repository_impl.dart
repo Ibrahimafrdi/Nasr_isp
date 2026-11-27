@@ -17,14 +17,26 @@ class UserManagementRepositoryImpl implements UserManagementRepository {
     String email,
     String password,
     String name,
-    String role,
-  ) async {
-    await remoteDataSource.createUser(email, password, name, role);
+    String role, {
+    String? employeeId,
+  }) async {
+    await remoteDataSource.createUser(
+      email,
+      password,
+      name,
+      role,
+      employeeId: employeeId,
+    );
   }
 
   @override
   Future<void> updateUserRole(String uid, String role) async {
     await remoteDataSource.updateUserRole(uid, role);
+  }
+
+  @override
+  Future<void> updateUserEmployee(String uid, String? employeeId) async {
+    await remoteDataSource.updateUserEmployee(uid, employeeId);
   }
 
   @override

@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
+import 'package:nasr_isp/core/finance/billing_cycle.dart';
 import 'package:nasr_isp/core/theme/app_colors.dart';
+import 'package:nasr_isp/features/auth/domain/entities/user_entity.dart';
 import 'package:nasr_isp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:nasr_isp/features/complaints/domain/entities/complaint_entity.dart';
 import 'package:nasr_isp/features/dashboard/presentation/bloc/dashboard_bloc.dart';
+import 'package:nasr_isp/features/earnings/data/models/employee_earning_model.dart';
+import 'package:nasr_isp/features/earnings/domain/usecases/get_earnings_by_employee_month.dart';
+import 'package:nasr_isp/features/earnings/domain/usecases/get_employee_base_salary.dart';
 import 'package:nasr_isp/shared/models/models.dart';
 import 'package:nasr_isp/shared/widgets/premium_data_table.dart';
 import 'package:nasr_isp/shared/widgets/status_badge.dart';
@@ -256,6 +262,13 @@ class _DashboardPageState extends State<DashboardPage> {
                       const SizedBox(height: 32),
                     ],
 
+                    // ===== THIS MONTH'S PAY (employee only) =====
+                    if (!isAdmin) ...[
+                      const _SectionTitle('This month\'s pay'),
+                      _TechPaySection(user: user),
+                      const SizedBox(height: 32),
+                    ],
+
                     // ===== RENEW SOON (everyone; no money columns) =====
                     _SectionTitle(
                       'Renew soon (next 7 days)',
@@ -454,11 +467,12 @@ class _DashboardPageState extends State<DashboardPage> {
       spacing: 10,
       runSpacing: 10,
       children: [
-        OutlinedButton(
-          style: outlined,
-          onPressed: () => context.go(RoutePaths.addCustomer),
-          child: const Text('Add customer'),
-        ),
+        if (isAdmin)
+          OutlinedButton(
+            style: outlined,
+            onPressed: () => context.go(RoutePaths.addCustomer),
+            child: const Text('Add customer'),
+          ),
         ElevatedButton(
           style: primary,
           onPressed: () => context.go(RoutePaths.payments),
@@ -928,6 +942,326 @@ class _DashboardPageState extends State<DashboardPage> {
             style: GoogleFonts.inter(color: AppColors.darkGray),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ===== TECH PAY SECTION (non-admin dashboard) =====
+
+class _TechPaySection extends StatefulWidget {
+  final UserEntity user;
+  const _TechPaySection({required this.user});
+
+  @override
+  State<_TechPaySection> createState() => _TechPaySectionState();
+}
+
+class _TechPaySectionState extends State<_TechPaySection> {
+  late DateTime _month;
+  bool _loading = true;
+  String? _error;
+  double _baseSalary = 0;
+  List<EmployeeEarningModel> _earnings = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+    _load();
+  }
+
+  String get _monthKey => BillingCycle.monthKey(_month);
+
+  void _shiftMonth(int delta) {
+    setState(() {
+      _month = DateTime(_month.year, _month.month + delta);
+      _loading = true;
+      _error = null;
+    });
+    _load();
+  }
+
+  Future<void> _load() async {
+    final employeeId = widget.user.employeeId;
+    if (employeeId == null) {
+      setState(() => _loading = false);
+      return;
+    }
+    try {
+      final results = await Future.wait([
+        GetIt.I<GetEmployeeBaseSalary>()(employeeId),
+        GetIt.I<GetEarningsByEmployeeMonth>()(employeeId, _monthKey),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _baseSalary = results[0] as double;
+        _earnings = results[1] as List<EmployeeEarningModel>;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  String _rs(double amount) {
+    final digits = amount.round().toString();
+    final withCommas = digits.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (m) => ',',
+    );
+    return 'Rs $withCommas';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final employeeId = widget.user.employeeId;
+
+    // ── Not linked ──
+    if (employeeId == null) {
+      return Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _kBorder),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.link_off, color: _kMuted, size: 28),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                'Your account is not linked to an employee record. '
+                'Contact an admin to link it.',
+                style: GoogleFonts.inter(fontSize: 14, color: _kMuted),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // ── Month selector header ──
+    final header = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.chevron_left),
+          onPressed: () => _shiftMonth(-1),
+          tooltip: 'Previous month',
+        ),
+        Text(
+          BillingCycle.formatMonthKey(_monthKey),
+          style: GoogleFonts.inter(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: _kInk,
+          ),
+        ),
+        IconButton(
+          icon: const Icon(Icons.chevron_right),
+          onPressed: () => _shiftMonth(1),
+          tooltip: 'Next month',
+        ),
+      ],
+    );
+
+    if (_loading) {
+      return Column(
+        children: [
+          header,
+          const SizedBox(height: 20),
+          const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        ],
+      );
+    }
+
+    if (_error != null) {
+      return Column(
+        children: [
+          header,
+          const SizedBox(height: 12),
+          Text(_error!, style: GoogleFonts.inter(color: AppColors.errorRed)),
+        ],
+      );
+    }
+
+    final earnedEntries = _earnings
+        .where((e) => e.status == EarningStatus.earned)
+        .toList();
+    final installationEarnings =
+        earnedEntries.fold<double>(0, (sum, e) => sum + e.amount);
+    final total = _baseSalary + installationEarnings;
+
+    // ── Summary cards ──
+    final summaryRow = LayoutBuilder(
+      builder: (context, c) {
+        const gap = 12.0;
+        final cols = c.maxWidth >= 560 ? 3 : 1;
+        final width = (c.maxWidth - gap * (cols - 1)) / cols;
+        final cards = [
+          _PayCard(label: 'Base salary', value: _rs(_baseSalary)),
+          _PayCard(
+            label: 'Installation earnings',
+            value: _rs(installationEarnings),
+            note: '${earnedEntries.length} installation(s)',
+          ),
+          _PayCard(
+            label: 'Total pay',
+            value: _rs(total),
+            highlight: true,
+          ),
+        ];
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: cards
+              .map((c) => SizedBox(width: width, child: c))
+              .toList(),
+        );
+      },
+    );
+
+    // ── Earnings list ──
+    Widget earningsList;
+    if (earnedEntries.isEmpty) {
+      earningsList = Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          'No installation earnings for this month.',
+          style: GoogleFonts.inter(fontSize: 13, color: _kMuted),
+        ),
+      );
+    } else {
+      earningsList = Container(
+        margin: const EdgeInsets.only(top: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _kBorder),
+        ),
+        child: Column(
+          children: [
+            for (var i = 0; i < earnedEntries.length; i++) ...[
+              if (i > 0) const Divider(height: 1, color: _kBorder),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            earnedEntries[i].customerName,
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w600,
+                              color: _kInk,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${earnedEntries[i].createdAt.day}/'
+                            '${earnedEntries[i].createdAt.month}/'
+                            '${earnedEntries[i].createdAt.year}',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              color: _kMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      _rs(earnedEntries[i].amount),
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w700,
+                        color: _kAccent,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        const SizedBox(height: 12),
+        summaryRow,
+        earningsList,
+      ],
+    );
+  }
+}
+
+class _PayCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final String? note;
+  final bool highlight;
+  const _PayCard({
+    required this.label,
+    required this.value,
+    this.note,
+    this.highlight = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: highlight ? _kAccent : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: highlight ? _kAccent : _kBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: highlight ? Colors.white70 : _kMuted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: GoogleFonts.inter(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: highlight ? Colors.white : _kInk,
+            ),
+          ),
+          if (note != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              note!,
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                color: highlight ? Colors.white60 : _kMuted,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

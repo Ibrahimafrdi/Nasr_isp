@@ -21,6 +21,11 @@ class EmployeeRemoteDataSourceImpl implements EmployeeRemoteDataSource {
   CollectionReference get _directoryCol =>
       _firestore.collection('employee_directory');
 
+  // Payroll mirror (salary only) readable by admin or the linked user
+  // (`users/{uid}.employeeId == docId`), while `employees` stays admin-only.
+  CollectionReference get _payrollCol =>
+      _firestore.collection('employee_payroll');
+
   @override
   Future<void> addEmployee(EmployeeModel employee) async {
     final data = employee.toMap();
@@ -29,6 +34,7 @@ class EmployeeRemoteDataSourceImpl implements EmployeeRemoteDataSource {
     final batch = _firestore.batch();
     batch.set(_col.doc(employee.id), data);
     batch.set(_directoryCol.doc(employee.id), _directoryData(employee));
+    batch.set(_payrollCol.doc(employee.id), _payrollData(employee));
     await batch.commit();
   }
 
@@ -46,6 +52,7 @@ class EmployeeRemoteDataSourceImpl implements EmployeeRemoteDataSource {
     final batch = _firestore.batch();
     batch.update(_col.doc(employee.id), data);
     batch.set(_directoryCol.doc(employee.id), _directoryData(employee));
+    batch.set(_payrollCol.doc(employee.id), _payrollData(employee));
     await batch.commit();
   }
 
@@ -53,6 +60,12 @@ class EmployeeRemoteDataSourceImpl implements EmployeeRemoteDataSource {
     return {
       'name': employee.name,
       'status': employee.status.name,
+    };
+  }
+
+  Map<String, dynamic> _payrollData(EmployeeModel employee) {
+    return {
+      'salary': employee.salary,
     };
   }
 }
