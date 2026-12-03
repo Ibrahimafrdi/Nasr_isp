@@ -212,29 +212,43 @@ class _PackagesPageState extends State<PackagesPage> {
 
   // ── Summary cards ──────────────────────────────────────────────────────────
 
-  Widget _statCard(String label, String value, {String? note, Color? color}) {
+  Widget _statCard(
+    String label,
+    String value, {
+    String? note,
+    Color? color,
+    bool compact = false,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 10 : 20,
+        vertical: compact ? 10 : 18,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(compact ? 10 : 14),
         border: Border.all(color: _kBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, color: _kMuted)),
-          const SizedBox(height: 8),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: compact ? 11 : 13, color: _kMuted),
+          ),
+          SizedBox(height: compact ? 4 : 8),
           Text(
             value,
             style: TextStyle(
-              fontSize: 28,
+              fontSize: compact ? 20 : 28,
               fontWeight: FontWeight.w700,
               color: color ?? _kInk,
             ),
           ),
-          if (note != null) ...[
+          if (note != null && !compact) ...[
             const SizedBox(height: 4),
             Text(note, style: const TextStyle(fontSize: 12, color: _kMuted)),
           ],
@@ -253,32 +267,40 @@ class _PackagesPageState extends State<PackagesPage> {
             .round();
     final activeCount = packages.where((p) => p.isActive).length;
 
-    final cards = <Widget>[
-      _statCard(
-        'Packages shown',
-        '${packages.length}',
-        note: '$activeCount active',
-      ),
-      _statCard(
-        'Average margin',
-        '$avg%',
-        note: 'Profit as a share of the sell price',
-        color: _kAccent,
-      ),
-      _statCard('Best margin', '${_marginPct(best)}%', note: best.name),
-      _statCard(
-        'Lowest margin',
-        '${_marginPct(worst)}%',
-        note: worst.name,
-        color: worst.profit <= 0 ? AppTheme.errorColor : null,
-      ),
-    ];
-
     return LayoutBuilder(
       builder: (context, c) {
         const gap = 16.0;
         final cols = c.maxWidth >= 900 ? 4 : 2;
+        final compact = cols == 2;
         final width = (c.maxWidth - gap * (cols - 1)) / cols;
+        final cards = <Widget>[
+          _statCard(
+            'Packages shown',
+            '${packages.length}',
+            note: '$activeCount active',
+            compact: compact,
+          ),
+          _statCard(
+            'Average margin',
+            '$avg%',
+            note: 'Profit as a share of the sell price',
+            color: _kAccent,
+            compact: compact,
+          ),
+          _statCard(
+            'Best margin',
+            '${_marginPct(best)}%',
+            note: best.name,
+            compact: compact,
+          ),
+          _statCard(
+            'Lowest margin',
+            '${_marginPct(worst)}%',
+            note: worst.name,
+            color: worst.profit <= 0 ? AppTheme.errorColor : null,
+            compact: compact,
+          ),
+        ];
         return Wrap(
           spacing: gap,
           runSpacing: gap,
@@ -788,8 +810,8 @@ class _PackagesPageState extends State<PackagesPage> {
         ],
       ),
     );
-    if (confirmed == true && ctx.mounted) {
-      ctx.read<PackagesBloc>().add(DeletePackageRequested(pkg.id));
+    if (confirmed == true && mounted) {
+      context.read<PackagesBloc>().add(DeletePackageRequested(pkg.id));
     }
   }
 

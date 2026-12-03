@@ -42,6 +42,10 @@ class PackageRemoteDataSourceImpl implements PackageRemoteDataSource {
 
     final snapshot = await query.get();
     var results = snapshot.docs
+        .where((doc) {
+          final data = doc.data() as Map<String, dynamic>? ?? {};
+          return data['deletedAt'] == null;
+        })
         .map((doc) => PackageModel.fromFirestore(doc))
         .toList();
 
@@ -78,9 +82,6 @@ class PackageRemoteDataSourceImpl implements PackageRemoteDataSource {
 
   @override
   Future<void> deletePackage(String id) async {
-    await _col.doc(id).update({
-      'isActive': false,
-      'deletedAt': FieldValue.serverTimestamp(),
-    });
+    await _col.doc(id).delete();
   }
 }

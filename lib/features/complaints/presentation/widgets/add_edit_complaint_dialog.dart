@@ -4,6 +4,8 @@ import 'package:nasr_isp/core/theme/app_colors.dart';
 import 'package:nasr_isp/core/theme/app_theme.dart';
 import 'package:nasr_isp/features/customers/domain/entities/customer_entity.dart';
 import 'package:nasr_isp/features/complaints/domain/entities/complaint_entity.dart';
+import 'package:nasr_isp/shared/widgets/adaptive_field_row.dart';
+import 'package:nasr_isp/shared/widgets/adaptive_form_dialog.dart';
 import 'package:uuid/uuid.dart';
 
 class AddEditComplaintDialog extends StatefulWidget {
@@ -196,36 +198,39 @@ class _AddEditComplaintDialogState extends State<AddEditComplaintDialog> {
     final canReassign = widget.isAdmin;
     final canEditDetails = widget.isAdmin || !isEdit;
 
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      isEdit ? 'Edit Support Ticket' : 'Create Support Ticket',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF14213D),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: _isSaving ? null : () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-                const Divider(height: 24),
+    return AdaptiveFormDialog(
+      title: isEdit ? 'Edit Support Ticket' : 'Create Support Ticket',
+      desktopWidth: 620,
+      canClose: !_isSaving,
+      onClose: () => Navigator.pop(context),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _isSaving ? null : _handleSubmit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primaryColor,
+          ),
+          child: _isSaving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(isEdit ? 'Update Ticket' : 'Save Ticket'),
+        ),
+      ],
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
                 if (!isEdit) ...[
                   // Customer autocomplete
                   Autocomplete<CustomerEntity>(
@@ -345,47 +350,43 @@ class _AddEditComplaintDialogState extends State<AddEditComplaintDialog> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                Row(
+                AdaptiveFieldRow(
                   children: [
-                    Expanded(
-                      child: DropdownButtonFormField<ComplaintType>(
-                        value: _type,
-                        decoration: const InputDecoration(labelText: 'Type *'),
-                        items: ComplaintType.values
-                            .map(
-                              (t) => DropdownMenuItem(
-                                value: t,
-                                child: Text(t.label),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: canEditDetails
-                            ? (val) {
-                                if (val != null) setState(() => _type = val);
-                              }
-                            : null,
-                      ),
+                    DropdownButtonFormField<ComplaintType>(
+                      value: _type,
+                      decoration: const InputDecoration(labelText: 'Type *'),
+                      items: ComplaintType.values
+                          .map(
+                            (t) => DropdownMenuItem(
+                              value: t,
+                              child: Text(t.label),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: canEditDetails
+                          ? (val) {
+                              if (val != null) setState(() => _type = val);
+                            }
+                          : null,
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: DropdownButtonFormField<ComplaintPriority>(
-                        value: _priority,
-                        decoration:
-                            const InputDecoration(labelText: 'Priority *'),
-                        items: ComplaintPriority.values
-                            .map(
-                              (p) => DropdownMenuItem(
-                                value: p,
-                                child: Text(p.label),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: canEditDetails
-                            ? (val) {
-                                if (val != null) setState(() => _priority = val);
-                              }
-                            : null,
+                    DropdownButtonFormField<ComplaintPriority>(
+                      value: _priority,
+                      decoration: const InputDecoration(
+                        labelText: 'Priority *',
                       ),
+                      items: ComplaintPriority.values
+                          .map(
+                            (p) => DropdownMenuItem(
+                              value: p,
+                              child: Text(p.label),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: canEditDetails
+                          ? (val) {
+                              if (val != null) setState(() => _priority = val);
+                            }
+                          : null,
                     ),
                   ],
                 ),
@@ -494,43 +495,10 @@ class _AddEditComplaintDialogState extends State<AddEditComplaintDialog> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: _isSaving ? null : () => Navigator.pop(context),
-                      child: const Text('Cancel'),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: _isSaving ? null : _handleSubmit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryColor,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 14,
-                        ),
-                      ),
-                      child: _isSaving
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(isEdit ? 'Update Ticket' : 'Save Ticket'),
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }
 

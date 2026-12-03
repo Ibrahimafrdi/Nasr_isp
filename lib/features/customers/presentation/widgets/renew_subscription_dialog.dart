@@ -277,9 +277,12 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
       title: Text(title),
       content: Form(
         key: _formKey,
-        child: SizedBox(
-          width: 460,
-          child: SingleChildScrollView(child: _form()),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(child: _form()),
+          ),
         ),
       ),
       actions: [

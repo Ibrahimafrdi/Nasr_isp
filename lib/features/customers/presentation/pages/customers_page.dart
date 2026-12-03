@@ -162,6 +162,7 @@ class _CustomersPageState extends State<CustomersPage> {
                     // filter, tap it again to clear.
                     CustomerSummaryTiles(
                       summary: _summary,
+                      isAdmin: authState.user.isAdmin,
                       selectedStatus: _selectedStatus,
                       onStatusChanged: _onStatusChanged,
                     ),
@@ -346,39 +347,55 @@ class _CustomersPageState extends State<CustomersPage> {
   /// keeps the full width. Every action closes the panel first, because the
   /// reload that follows would leave it showing old data.
   void _showDetails(CustomerModel customer, bool isAdmin) {
+    final isMobile = Responsive.isMobile(context);
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Close details',
       barrierColor: Colors.black38,
+      useRootNavigator: false,
       transitionDuration: const Duration(milliseconds: 180),
       pageBuilder: (dialogContext, animation, secondaryAnimation) {
+        final sheet = CustomerDetailsSideSheet(
+          customer: customer,
+          isAdmin: isAdmin,
+          getPackageName: _getPackageName,
+          onClose: () => Navigator.of(dialogContext).pop(),
+          onDelete: (c) {
+            Navigator.of(dialogContext).pop();
+            _confirmDelete(c);
+          },
+          onRenew: (c) {
+            Navigator.of(dialogContext).pop();
+            _renew(c);
+          },
+          onToggleStatus: (c) {
+            Navigator.of(dialogContext).pop();
+            _toggleStatus(c);
+          },
+        );
+
+        if (isMobile) {
+          return Material(
+            color: Colors.white,
+            child: SafeArea(
+              child: SizedBox.expand(
+                child: SingleChildScrollView(child: sheet),
+              ),
+            ),
+          );
+        }
+
         return Align(
           alignment: Alignment.centerRight,
           child: Material(
             color: Colors.white,
             elevation: 8,
-            child: SizedBox(
-              height: double.infinity,
-              child: SingleChildScrollView(
-                child: CustomerDetailsSideSheet(
-                  customer: customer,
-                  isAdmin: isAdmin,
-                  getPackageName: _getPackageName,
-                  onClose: () => Navigator.of(dialogContext).pop(),
-                  onDelete: (c) {
-                    Navigator.of(dialogContext).pop();
-                    _confirmDelete(c);
-                  },
-                  onRenew: (c) {
-                    Navigator.of(dialogContext).pop();
-                    _renew(c);
-                  },
-                  onToggleStatus: (c) {
-                    Navigator.of(dialogContext).pop();
-                    _toggleStatus(c);
-                  },
-                ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: SizedBox(
+                height: double.infinity,
+                child: SingleChildScrollView(child: sheet),
               ),
             ),
           ),

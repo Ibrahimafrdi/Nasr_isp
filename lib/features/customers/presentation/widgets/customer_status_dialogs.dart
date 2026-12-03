@@ -170,65 +170,70 @@ class _ReactivateCustomerDialogState extends State<_ReactivateCustomerDialog> {
 
     return AlertDialog(
       title: const Text('Reactivate Customer'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Put ${widget.customer.name} back on service. Which billing cycle '
-            'do they return on?',
-            style: const TextStyle(fontSize: 13, color: AppTheme.darkGray),
-          ),
-          const SizedBox(height: 12),
-          RadioGroup<ReactivationCycle>(
-            groupValue: _cycle,
-            onChanged: (v) => setState(() => _cycle = v!),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RadioListTile<ReactivationCycle>(
-                  value: ReactivationCycle.resumeExisting,
-                  // Nothing to resume when no expiry was ever stored.
-                  enabled: existingDue != null,
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  title: const Text(
-                    'Resume the existing cycle',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    resumeSubtitle,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppTheme.mediumGray,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Put ${widget.customer.name} back on service. Which billing cycle '
+                'do they return on?',
+                style: const TextStyle(fontSize: 13, color: AppTheme.darkGray),
+              ),
+              const SizedBox(height: 12),
+              RadioGroup<ReactivationCycle>(
+                groupValue: _cycle,
+                onChanged: (v) => setState(() => _cycle = v!),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RadioListTile<ReactivationCycle>(
+                      value: ReactivationCycle.resumeExisting,
+                      // Nothing to resume when no expiry was ever stored.
+                      enabled: existingDue != null,
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: const Text(
+                        'Resume the existing cycle',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        resumeSubtitle,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.mediumGray,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                RadioListTile<ReactivationCycle>(
-                  value: ReactivationCycle.startFresh,
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  title: const Text(
-                    'Start a fresh cycle from today',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    'Expiry moves to ${DateTimeUtils.formatDate(freshDue)}. '
-                    'The time spent inactive is written off, and '
-                    '${DateTimeUtils.formatCurrency(widget.customer.monthlyBill)} '
-                    'is billed now for the resumed month — the customer '
-                    'returns owing it.',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppTheme.mediumGray,
+                    RadioListTile<ReactivationCycle>(
+                      value: ReactivationCycle.startFresh,
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: const Text(
+                        'Start a fresh cycle from today',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        'Expiry moves to ${DateTimeUtils.formatDate(freshDue)}. '
+                        'The time spent inactive is written off, and '
+                        '${DateTimeUtils.formatCurrency(widget.customer.monthlyBill)} '
+                        'is billed now for the resumed month — the customer '
+                        'returns owing it.',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.mediumGray,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
       actions: [
         TextButton(

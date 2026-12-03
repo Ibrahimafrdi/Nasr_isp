@@ -17,6 +17,7 @@ import 'package:nasr_isp/features/complaints/presentation/widgets/complaint_card
 import 'package:nasr_isp/features/complaints/presentation/widgets/complaint_filter_panel.dart';
 import 'package:nasr_isp/features/complaints/presentation/widgets/complaint_metric_cards.dart';
 import 'package:nasr_isp/shared/utils/responsive.dart';
+import 'package:nasr_isp/shared/widgets/adaptive_form_dialog.dart';
 
 class ComplaintsPage extends StatefulWidget {
   const ComplaintsPage({super.key});
@@ -153,7 +154,7 @@ class _ComplaintsPageState extends State<ComplaintsPage> {
         ? authState.user.name
         : null;
 
-    showDialog<bool>(
+    showAppFormDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AddEditComplaintDialog(

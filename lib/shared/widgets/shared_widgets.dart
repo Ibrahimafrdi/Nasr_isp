@@ -312,9 +312,11 @@ class PaginationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final window = _pageWindow();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 2,
+      runSpacing: 6,
       children: [
         IconButton(
           icon: const Icon(Icons.chevron_left),
@@ -332,10 +334,10 @@ class PaginationBar extends StatelessWidget {
           }
           final isActive = page == currentPage;
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 2),
             child: SizedBox(
-              width: 40,
-              height: 40,
+              width: 36,
+              height: 36,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isActive
@@ -344,7 +346,7 @@ class PaginationBar extends StatelessWidget {
                   foregroundColor: isActive
                       ? AppTheme.whiteColor
                       : AppTheme.darkGray,
-                  minimumSize: const Size(40, 40),
+                  minimumSize: const Size(36, 36),
                   padding: EdgeInsets.zero,
                 ),
                 onPressed: () => onPageChanged(page),

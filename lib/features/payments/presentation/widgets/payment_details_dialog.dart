@@ -9,6 +9,7 @@ import 'package:nasr_isp/core/theme/app_spacing.dart';
 import 'package:nasr_isp/core/utils/utils.dart';
 import 'package:nasr_isp/features/payments/data/models/payment_model.dart';
 import 'package:nasr_isp/features/settings/utils/load_app_settings.dart';
+import 'package:nasr_isp/shared/utils/responsive.dart';
 import 'package:nasr_isp/shared/widgets/status_badge.dart';
 import 'package:nasr_isp/features/payments/presentation/utils/payment_receipt_pdf.dart';
 
@@ -19,26 +20,45 @@ Future<void> showPaymentDetailsDialog({
   required bool isAdmin,
   void Function(PaymentModel payment)? onSettle,
 }) {
+  final isMobile = Responsive.isMobile(context);
   return showDialog(
     context: context,
-    builder: (ctx) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      elevation: 16,
-      clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: _PaymentDetailsContent(
-          payment: payment,
-          isAdmin: isAdmin,
-          onSettle: onSettle != null
-              ? () {
-                  Navigator.pop(ctx);
-                  onSettle(payment);
-                }
-              : null,
+    useSafeArea: !isMobile,
+    builder: (ctx) {
+      final content = _PaymentDetailsContent(
+        payment: payment,
+        isAdmin: isAdmin,
+        onSettle: onSettle != null
+            ? () {
+                Navigator.pop(ctx);
+                onSettle(payment);
+              }
+            : null,
+      );
+      if (isMobile) {
+        return Dialog.fullscreen(
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('Payment Receipt'),
+              leading: IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ),
+            body: content,
+          ),
+        );
+      }
+      return Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        elevation: 16,
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: content,
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
@@ -147,51 +167,60 @@ class _PaymentDetailsContent extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryBlue.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.receipt_long_rounded,
-                      color: AppColors.primaryBlue,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Payment Receipt',
-                        style: GoogleFonts.inter(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.navyDark,
-                        ),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      Text(
-                        payment.id.isNotEmpty
-                            ? 'ID: ${payment.id.length > 12 ? payment.id.substring(0, 12) : payment.id}'
-                            : 'Subscription Charge',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: AppColors.darkGray,
-                        ),
+                      child: const Icon(
+                        Icons.receipt_long_rounded,
+                        color: AppColors.primaryBlue,
+                        size: 22,
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Payment Receipt',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.navyDark,
+                            ),
+                          ),
+                          Text(
+                            payment.id.isNotEmpty
+                                ? 'ID: ${payment.id.length > 12 ? payment.id.substring(0, 12) : payment.id}'
+                                : 'Subscription Charge',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              color: AppColors.darkGray,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               IconButton(
                 icon: const Icon(
                   Icons.close_rounded,
                   color: AppColors.darkGray,
                 ),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 onPressed: () => Navigator.pop(context),
                 splashRadius: 20,
               ),

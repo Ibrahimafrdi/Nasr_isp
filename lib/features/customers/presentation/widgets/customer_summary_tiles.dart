@@ -19,6 +19,7 @@ const Color _kGrey = Color(0xFF8A93A1);
 /// same thing twice.
 class CustomerSummaryTiles extends StatelessWidget {
   final CustomersSummary summary;
+  final bool isAdmin;
 
   /// `null` = all customers.
   final String? selectedStatus;
@@ -27,6 +28,7 @@ class CustomerSummaryTiles extends StatelessWidget {
   const CustomerSummaryTiles({
     super.key,
     required this.summary,
+    this.isAdmin = true,
     required this.selectedStatus,
     required this.onStatusChanged,
   });
@@ -58,7 +60,7 @@ class CustomerSummaryTiles extends StatelessWidget {
         count: summary.expired,
         status: CustomerStatus.expired.label,
         accent: _kRed,
-        note: summary.expired > 0
+        note: isAdmin && summary.expired > 0
             ? '${formatRs(summary.expiredAmount)} to collect'
             : null,
       ),
@@ -76,6 +78,7 @@ class CustomerSummaryTiles extends StatelessWidget {
         final width = constraints.maxWidth;
         // 5 across on desktop, 3 on tablet, 2 on phones.
         final perRow = width >= 980 ? 5 : (width >= 640 ? 3 : 2);
+        final compact = width < 600;
         final tileWidth = (width - gap * (perRow - 1)) / perRow;
 
         return Wrap(
@@ -87,6 +90,7 @@ class CustomerSummaryTiles extends StatelessWidget {
                 width: tileWidth,
                 child: _Tile(
                   data: t,
+                  compact: compact,
                   selected: selectedStatus == t.status,
                   onTap: () {
                     final isSelected = selectedStatus == t.status;
@@ -120,11 +124,13 @@ class _TileData {
 
 class _Tile extends StatelessWidget {
   final _TileData data;
+  final bool compact;
   final bool selected;
   final VoidCallback onTap;
 
   const _Tile({
     required this.data,
+    this.compact = false,
     required this.selected,
     required this.onTap,
   });
@@ -134,15 +140,15 @@ class _Tile extends StatelessWidget {
     final accent = data.accent;
     return Material(
       color: selected ? accent.withValues(alpha: 0.06) : Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(compact ? 10 : 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(compact ? 10 : 12),
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 88),
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          constraints: BoxConstraints(minHeight: compact ? 64 : 88),
+          padding: EdgeInsets.all(compact ? 10 : 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(compact ? 10 : 12),
             border: Border.all(
               color: selected ? accent : _kBorder,
               width: selected ? 1.5 : 1,
@@ -167,8 +173,8 @@ class _Tile extends StatelessWidget {
                       data.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
+                      style: TextStyle(
+                        fontSize: compact ? 11.5 : 13,
                         fontWeight: FontWeight.w600,
                         color: _kMuted,
                       ),
@@ -176,11 +182,11 @@ class _Tile extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: compact ? 4 : 8),
               Text(
                 '${data.count}',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: compact ? 20 : 28,
                   height: 1.1,
                   fontWeight: FontWeight.w700,
                   color: data.count > 0 && data.status != null
@@ -188,7 +194,7 @@ class _Tile extends StatelessWidget {
                       : _kInk,
                 ),
               ),
-              if (data.note != null) ...[
+              if (data.note != null && !compact) ...[
                 const SizedBox(height: 4),
                 Text(
                   data.note!,

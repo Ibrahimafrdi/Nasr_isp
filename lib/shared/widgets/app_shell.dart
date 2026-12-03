@@ -27,6 +27,7 @@ class AppShell extends StatelessWidget {
 
         String resolveTitle(String route) {
           if (route.startsWith(RoutePaths.customers)) return 'Customers';
+          if (route.startsWith(RoutePaths.complaints)) return 'Complaints';
           if (route.startsWith(RoutePaths.packages)) return 'Packages';
           if (route.startsWith(RoutePaths.payments)) return 'Payments';
           if (route.startsWith(RoutePaths.expenses)) return 'Expenses';
@@ -43,6 +44,7 @@ class AppShell extends StatelessWidget {
         String? resolveSection(String route) {
           if (route.startsWith(RoutePaths.customers) ||
               route.startsWith(RoutePaths.installations) ||
+              route.startsWith(RoutePaths.complaints) ||
               route.startsWith(RoutePaths.packages) ||
               route.startsWith(RoutePaths.inventory) ||
               route.startsWith(RoutePaths.suppliers)) {

@@ -113,9 +113,6 @@ class _InventoryViewState extends State<_InventoryView> {
     if (existing == null) {
       try {
         suppliers = await getIt<GetSuppliers>()(activeOnly: true);
-        if (suppliers.isNotEmpty) {
-          selectedSupplierId = suppliers.first.id;
-        }
       } catch (_) {}
     }
 
@@ -399,27 +396,26 @@ class _InventoryViewState extends State<_InventoryView> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(
-                            child: DropdownButtonFormField<String>(
-                              initialValue: selectedSupplierId,
+                            child: DropdownButtonFormField<String?>(
+                              value: selectedSupplierId,
                               decoration: const InputDecoration(
-                                labelText: 'Supplier *',
+                                labelText: 'Supplier (Optional)',
                               ),
-                              items: suppliers.map((s) {
-                                return DropdownMenuItem(
-                                  value: s.id,
-                                  child: Text(
-                                    s.name,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                );
-                              }).toList(),
-                              validator: (v) {
-                                if (existing == null &&
-                                    (v == null || v.isEmpty)) {
-                                  return 'Supplier is required';
-                                }
-                                return null;
-                              },
+                              items: [
+                                const DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text('None (No Supplier)'),
+                                ),
+                                ...suppliers.map((s) {
+                                  return DropdownMenuItem<String?>(
+                                    value: s.id,
+                                    child: Text(
+                                      s.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                }),
+                              ],
                               onChanged: (val) => setDialogState(
                                 () => selectedSupplierId = val,
                               ),
@@ -469,182 +465,184 @@ class _InventoryViewState extends State<_InventoryView> {
                       ),
                       const SizedBox(height: 14),
 
-                      AppFormField(
-                        label: 'Paid Now (Rs.)',
-                        controller: paidNowController,
-                        hintText: '0 for full credit, or amount paid upfront',
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
+                      if (selectedSupplierId != null) ...[
+                        AppFormField(
+                          label: 'Paid Now (Rs.)',
+                          controller: paidNowController,
+                          hintText: '0 for full credit, or amount paid upfront',
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: AppInputFormatters.decimal,
+                          isRequired: true,
+                          validator: (v) {
+                            if (v == null || v.isEmpty)
+                              return 'Paid amount required';
+                            final n = double.tryParse(v);
+                            if (n == null || n < 0)
+                              return 'Must be 0 or positive';
+                            final totalAmt =
+                                (int.tryParse(quantityController.text) ?? 0) *
+                                (double.tryParse(unitCostController.text) ?? 0.0);
+                            if (n > totalAmt + 0.0001) {
+                              return 'Cannot exceed total cost (Rs. ${totalAmt.toStringAsFixed(0)})';
+                            }
+                            return null;
+                          },
+                          onChanged: (_) => setDialogState(() {}),
                         ),
-                        inputFormatters: AppInputFormatters.decimal,
-                        isRequired: true,
-                        validator: (v) {
-                          if (v == null || v.isEmpty)
-                            return 'Paid amount required';
-                          final n = double.tryParse(v);
-                          if (n == null || n < 0)
-                            return 'Must be 0 or positive';
-                          final totalAmt =
-                              (int.tryParse(quantityController.text) ?? 0) *
-                              (double.tryParse(unitCostController.text) ?? 0.0);
-                          if (n > totalAmt + 0.0001) {
-                            return 'Cannot exceed total cost (Rs. ${totalAmt.toStringAsFixed(0)})';
-                          }
-                          return null;
-                        },
-                        onChanged: (_) => setDialogState(() {}),
-                      ),
-                      const SizedBox(height: 14),
+                        const SizedBox(height: 14),
 
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightGray.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.lightGray),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.lightGray.withValues(alpha: 0.4),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.lightGray),
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Total Cost:',
+                                    style: TextStyle(fontSize: 13),
+                                  ),
+                                  Text(
+                                    'Rs. ${currencyFormat.format(total)}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Paid Now:',
+                                    style: TextStyle(fontSize: 13),
+                                  ),
+                                  Text(
+                                    'Rs. ${currencyFormat.format(paid)}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppTheme.successColor,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Divider(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Pending to Supplier:',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Rs. ${currencyFormat.format(pending)}',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: pending > 0
+                                          ? AppTheme.errorColor
+                                          : AppTheme.successColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                        child: Column(
+                        const SizedBox(height: 14),
+
+                        Row(
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Total Cost:',
-                                  style: TextStyle(fontSize: 13),
+                            Expanded(
+                              child: DropdownButtonFormField<PaymentMethod>(
+                                initialValue: paymentMethod,
+                                decoration: const InputDecoration(
+                                  labelText: 'Method',
                                 ),
-                                Text(
-                                  'Rs. ${currencyFormat.format(total)}',
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                items: PaymentMethod.values
+                                    .map(
+                                      (m) => DropdownMenuItem(
+                                        value: m,
+                                        child: Text(m.displayName),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (val) => setDialogState(
+                                  () => paymentMethod = val ?? PaymentMethod.cash,
                                 ),
-                              ],
+                              ),
                             ),
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Paid Now:',
-                                  style: TextStyle(fontSize: 13),
-                                ),
-                                Text(
-                                  'Rs. ${currencyFormat.format(paid)}',
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppTheme.successColor,
-                                    fontWeight: FontWeight.bold,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () async {
+                                  final picked = await showDatePicker(
+                                    context: dialogContext,
+                                    initialDate: purchaseDate,
+                                    firstDate: DateTime(2020),
+                                    lastDate: DateTime.now().add(
+                                      const Duration(days: 30),
+                                    ),
+                                  );
+                                  if (picked != null) {
+                                    setDialogState(() => purchaseDate = picked);
+                                  }
+                                },
+                                child: Container(
+                                  height: 48,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: AppTheme.mediumGray.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        DateFormat('dd MMM').format(purchaseDate),
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
+                                      const Icon(
+                                        Icons.calendar_today,
+                                        size: 16,
+                                        color: AppTheme.mediumGray,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
-                            const Divider(height: 12),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Pending to Supplier:',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                Text(
-                                  'Rs. ${currencyFormat.format(pending)}',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: pending > 0
-                                        ? AppTheme.errorColor
-                                        : AppTheme.successColor,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 14),
+                        const SizedBox(height: 14),
 
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<PaymentMethod>(
-                              initialValue: paymentMethod,
-                              decoration: const InputDecoration(
-                                labelText: 'Method',
-                              ),
-                              items: PaymentMethod.values
-                                  .map(
-                                    (m) => DropdownMenuItem(
-                                      value: m,
-                                      child: Text(m.displayName),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (val) => setDialogState(
-                                () => paymentMethod = val ?? PaymentMethod.cash,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: InkWell(
-                              onTap: () async {
-                                final picked = await showDatePicker(
-                                  context: dialogContext,
-                                  initialDate: purchaseDate,
-                                  firstDate: DateTime(2020),
-                                  lastDate: DateTime.now().add(
-                                    const Duration(days: 30),
-                                  ),
-                                );
-                                if (picked != null) {
-                                  setDialogState(() => purchaseDate = picked);
-                                }
-                              },
-                              child: Container(
-                                height: 48,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: AppTheme.mediumGray.withValues(
-                                      alpha: 0.5,
-                                    ),
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      DateFormat('dd MMM').format(purchaseDate),
-                                      style: const TextStyle(fontSize: 13),
-                                    ),
-                                    const Icon(
-                                      Icons.calendar_today,
-                                      size: 16,
-                                      color: AppTheme.mediumGray,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-
-                      AppFormField(
-                        label: 'Invoice No (Optional)',
-                        controller: invoiceNoController,
-                        hintText: 'e.g. INV-9872',
-                      ),
-                      const SizedBox(height: 14),
+                        AppFormField(
+                          label: 'Invoice No (Optional)',
+                          controller: invoiceNoController,
+                          hintText: 'e.g. INV-9872',
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                     ] else if (existing != null) ...[
                       AppFormField(
                         label: 'Unit Cost',
@@ -697,8 +695,12 @@ class _InventoryViewState extends State<_InventoryView> {
                           final costParsed = double.parse(
                             unitCostController.text,
                           );
-                          final paidParsed =
-                              double.tryParse(paidNowController.text) ?? 0.0;
+                          final paidParsed = (selectedSupplierId != null)
+                              ? (double.tryParse(paidNowController.text) ?? 0.0)
+                              : 0.0;
+                          final selectedSupplierName = selectedSupplierId != null
+                              ? (suppliers.where((s) => s.id == selectedSupplierId).firstOrNull?.name ?? selectedSupplierId)
+                              : null;
 
                           final item = InventoryItemEntity(
                             id: existing?.id ?? const Uuid().v4(),
@@ -709,7 +711,7 @@ class _InventoryViewState extends State<_InventoryView> {
                             reorderLevel: int.parse(reorderController.text),
                             unitCost: costParsed,
                             sellPrice: double.parse(sellPriceController.text),
-                            supplier: selectedSupplierId,
+                            supplier: selectedSupplierName,
                             notes: notesController.text.trim().isEmpty
                                 ? null
                                 : notesController.text.trim(),
@@ -734,11 +736,11 @@ class _InventoryViewState extends State<_InventoryView> {
                                 unitCost: costParsed,
                                 paidNow: paidParsed,
                                 paymentMethod: paymentMethod,
-                                purchaseDate: purchaseDate,
-                                invoiceNo:
-                                    invoiceNoController.text.trim().isEmpty
-                                    ? null
-                                    : invoiceNoController.text.trim(),
+                                purchaseDate: selectedSupplierId != null ? purchaseDate : null,
+                                invoiceNo: (selectedSupplierId != null &&
+                                        invoiceNoController.text.trim().isNotEmpty)
+                                    ? invoiceNoController.text.trim()
+                                    : null,
                                 purchaseNotes:
                                     notesController.text.trim().isEmpty
                                     ? null
@@ -820,9 +822,6 @@ class _InventoryViewState extends State<_InventoryView> {
 
     try {
       suppliers = await getIt<GetSuppliers>()(activeOnly: true);
-      if (suppliers.isNotEmpty) {
-        selectedSupplierId = suppliers.first.id;
-      }
     } catch (_) {}
 
     bool isSaving = false;
@@ -965,26 +964,26 @@ class _InventoryViewState extends State<_InventoryView> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Expanded(
-                            child: DropdownButtonFormField<String>(
-                              initialValue: selectedSupplierId,
+                            child: DropdownButtonFormField<String?>(
+                              value: selectedSupplierId,
                               decoration: const InputDecoration(
-                                labelText: 'Supplier *',
+                                labelText: 'Supplier (Optional)',
                               ),
-                              items: suppliers.map((s) {
-                                return DropdownMenuItem(
-                                  value: s.id,
-                                  child: Text(
-                                    s.name,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                );
-                              }).toList(),
-                              validator: (v) {
-                                if (isStockIn && (v == null || v.isEmpty)) {
-                                  return 'Supplier is required for restock';
-                                }
-                                return null;
-                              },
+                              items: [
+                                const DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text('None (No Supplier)'),
+                                ),
+                                ...suppliers.map((s) {
+                                  return DropdownMenuItem<String?>(
+                                    value: s.id,
+                                    child: Text(
+                                      s.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  );
+                                }),
+                              ],
                               onChanged: (val) => setDialogState(
                                 () => selectedSupplierId = val,
                               ),
@@ -1032,10 +1031,12 @@ class _InventoryViewState extends State<_InventoryView> {
                         },
                         onChanged: (_) => setDialogState(() {}),
                       ),
-                      const SizedBox(height: 14),
 
-                      AppFormField(
-                        label: 'Paid Now (Rs.)',
+                      if (selectedSupplierId != null) ...[
+                        const SizedBox(height: 14),
+
+                        AppFormField(
+                          label: 'Paid Now (Rs.)',
                         controller: paidNowController,
                         hintText: '0 for credit, or amount paid upfront',
                         keyboardType: const TextInputType.numberWithOptions(
@@ -1211,6 +1212,7 @@ class _InventoryViewState extends State<_InventoryView> {
                       ),
                     ],
                   ],
+                  ],
                 ),
               ),
               actions: [
@@ -1238,7 +1240,10 @@ class _InventoryViewState extends State<_InventoryView> {
                               double.tryParse(unitCostController.text) ??
                               item.unitCost;
                           final paidParsed =
-                              double.tryParse(paidNowController.text) ?? 0.0;
+                              (isStockIn && selectedSupplierId != null)
+                                  ? (double.tryParse(paidNowController.text) ??
+                                      0.0)
+                                  : 0.0;
 
                           final movement = StockMovementEntity(
                             id: const Uuid().v4(),
@@ -1256,12 +1261,22 @@ class _InventoryViewState extends State<_InventoryView> {
                               movement,
                               supplierId: isStockIn ? selectedSupplierId : null,
                               unitCost: isStockIn ? costParsed : null,
-                              paidNow: isStockIn ? paidParsed : 0.0,
-                              paymentMethod: paymentMethod,
-                              purchaseDate: purchaseDate,
-                              invoiceNo: invoiceNoController.text.trim().isEmpty
-                                  ? null
-                                  : invoiceNoController.text.trim(),
+                              paidNow: (isStockIn && selectedSupplierId != null)
+                                  ? paidParsed
+                                  : 0.0,
+                              paymentMethod: (isStockIn && selectedSupplierId != null)
+                                  ? paymentMethod
+                                  : PaymentMethod.cash,
+                              purchaseDate: (isStockIn && selectedSupplierId != null)
+                                  ? purchaseDate
+                                  : null,
+                              invoiceNo:
+                                  (isStockIn && selectedSupplierId != null) &&
+                                          invoiceNoController.text
+                                              .trim()
+                                              .isNotEmpty
+                                      ? invoiceNoController.text.trim()
+                                      : null,
                               purchaseNotes: reason,
                             ),
                           );

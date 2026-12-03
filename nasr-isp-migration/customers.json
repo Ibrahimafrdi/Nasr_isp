@@ -1,5 +1,30 @@
 [
   {
+    "id": "005c4d32-0a47-489a-a305-2c90fadd231e",
+    "name": "Sher Alam s/o Muhammad Alam",
+    "phone": "03339081388",
+    "cnic": "2120181837051",
+    "address": "",
+    "connectionType": "wireless",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "monthlyBill": 4250,
+    "status": "active",
+    "notes": "",
+    "userId": "user.bw0572",
+    "joinDate": {
+      "_seconds": 1794596400,
+      "_nanoseconds": 0
+    },
+    "nextDueDate": {
+      "_seconds": 1797231600,
+      "_nanoseconds": 0
+    },
+    "createdAt": {
+      "_seconds": 1795157493,
+      "_nanoseconds": 198000000
+    }
+  },
+  {
     "id": "0af462fb-c8f9-4054-b277-45455618b372",
     "name": "Muhammad Naveed",
     "phone": "03329688838",
@@ -50,6 +75,56 @@
     }
   },
   {
+    "id": "17c88a89-7d5a-48c6-ab29-97423581a8c7",
+    "name": "Khan zaib s/o Aqal Zamin",
+    "phone": "03018084354",
+    "cnic": "2120196439289",
+    "address": "",
+    "connectionType": "wireless",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "monthlyBill": 4250,
+    "status": "active",
+    "notes": "",
+    "userId": "user.bw0576",
+    "joinDate": {
+      "_seconds": 1795374000,
+      "_nanoseconds": 0
+    },
+    "nextDueDate": {
+      "_seconds": 1798009200,
+      "_nanoseconds": 0
+    },
+    "createdAt": {
+      "_seconds": 1795539756,
+      "_nanoseconds": 508000000
+    }
+  },
+  {
+    "id": "308493aa-0c96-4ea2-bef7-28ded19b3ea7",
+    "name": "Khan Sher Afridi s/o Taimur Khan",
+    "phone": "03340480002",
+    "cnic": "2120175862899",
+    "address": "Krapa District Khyber",
+    "connectionType": "wireless",
+    "packageId": "t3qFBA75mi0VIU2cS5cy",
+    "monthlyBill": 3500,
+    "status": "active",
+    "notes": "",
+    "userId": "user.bw0577",
+    "joinDate": {
+      "_seconds": 1795621544,
+      "_nanoseconds": 812000000
+    },
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
+    },
+    "createdAt": {
+      "_seconds": 1795621810,
+      "_nanoseconds": 175000000
+    }
+  },
+  {
     "id": "3e556114-f7db-4650-bc53-63b479bded25",
     "name": "Rahmat ullah s/o Dunya Gul",
     "phone": "03269113545",
@@ -75,6 +150,81 @@
     }
   },
   {
+    "id": "55cc2365-388d-451e-a4d3-100b4cec4f27",
+    "name": "Rahmat sher s/o Said Bar Khan",
+    "phone": "03305397012",
+    "cnic": "2120122670883",
+    "address": "",
+    "connectionType": "wireless",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "monthlyBill": 6000,
+    "status": "active",
+    "notes": "",
+    "userId": "user.bw0574",
+    "joinDate": {
+      "_seconds": 1794855600,
+      "_nanoseconds": 0
+    },
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
+    },
+    "createdAt": {
+      "_seconds": 1795158096,
+      "_nanoseconds": 888000000
+    }
+  },
+  {
+    "id": "5dd05ec8-2ba2-46b9-9850-b66f651bdee1",
+    "name": "Abdul Malik s/o Hussain khan",
+    "phone": "03362386657",
+    "cnic": "2120315885331",
+    "address": "",
+    "connectionType": "wireless",
+    "packageId": "t3qFBA75mi0VIU2cS5cy",
+    "monthlyBill": 3500,
+    "status": "active",
+    "notes": "",
+    "userId": "user.bw0573",
+    "joinDate": {
+      "_seconds": 1794769200,
+      "_nanoseconds": 0
+    },
+    "nextDueDate": {
+      "_seconds": 1797404400,
+      "_nanoseconds": 0
+    },
+    "createdAt": {
+      "_seconds": 1795157816,
+      "_nanoseconds": 403000000
+    }
+  },
+  {
+    "id": "5dd411e5-a50a-4a36-af37-0881398d97b7",
+    "name": "Shafi ullah s/o Jamil khan",
+    "phone": "03346046515",
+    "cnic": "2120131160967",
+    "address": "",
+    "connectionType": "wireless",
+    "packageId": "NoJHimLohL4Nh82R7pc6",
+    "monthlyBill": 3000,
+    "status": "active",
+    "notes": "",
+    "userId": "user.bw0570",
+    "joinDate": {
+      "_seconds": 1794489085,
+      "_nanoseconds": 319000000
+    },
+    "nextDueDate": {
+      "_seconds": 1797058800,
+      "_nanoseconds": 0
+    },
+    "createdAt": {
+      "_seconds": 1794489423,
+      "_nanoseconds": 970000000
+    }
+  },
+  {
     "id": "7717e8eb-1b03-44e5-b92f-c66abd3500eb",
     "name": "Muhammad Suleman s/o Hamish Gul",
     "phone": "03329727960",
@@ -82,7 +232,6 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "",
     "userId": null,
@@ -90,13 +239,14 @@
       "_seconds": 1793300400,
       "_nanoseconds": 0
     },
-    "nextDueDate": {
-      "_seconds": 1796022000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793806640,
       "_nanoseconds": 63000000
+    },
+    "monthlyBill": 4500,
+    "nextDueDate": {
+      "_seconds": 1798614000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -115,49 +265,46 @@
       "_seconds": 1793214000,
       "_nanoseconds": 0
     },
-    "nextDueDate": {
-      "_seconds": 1795935600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793806320,
       "_nanoseconds": 758000000
+    },
+    "nextDueDate": {
+      "_seconds": 1798527600,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "825102bb-5efd-40e3-b25f-1310d4f612c0",
     "name": "Zubair Khan s/o Tiladar Khan",
-    "phone": "03349222488",
     "cnic": "2120350607737",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "",
-    "userId": null,
     "joinDate": {
       "_seconds": 1793041200,
-      "_nanoseconds": 0
-    },
-    "nextDueDate": {
-      "_seconds": 1795762800,
       "_nanoseconds": 0
     },
     "createdAt": {
       "_seconds": 1793806181,
       "_nanoseconds": 792000000
+    },
+    "monthlyBill": 6000,
+    "phone": "03358013245",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "userId": "user.bw0553",
+    "nextDueDate": {
+      "_seconds": 1798354800,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "833d11a1-ef05-4365-9888-153a250c77a3",
-    "name": "Shahid PCO Bara",
-    "phone": "03311111111",
     "cnic": "2111111111111",
     "address": "",
     "status": "active",
     "notes": "",
-    "userId": null,
     "joinDate": {
       "_seconds": 1793300400,
       "_nanoseconds": 0
@@ -170,9 +317,12 @@
       "_seconds": 1793807375,
       "_nanoseconds": 959000000
     },
-    "monthlyBill": 3000,
-    "packageId": "ljflungsVPeaSPnH7YzC",
-    "connectionType": "fiber"
+    "name": "Masud099 Dogra School",
+    "userId": "user.bw0557",
+    "monthlyBill": 4500,
+    "phone": "03347008482",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "connectionType": "wireless"
   },
   {
     "id": "83ef34ab-039a-4311-84c9-eafc6eb9e73f",
@@ -225,6 +375,31 @@
     }
   },
   {
+    "id": "8ac99ae7-6ca5-40c6-9a06-4d9301581241",
+    "address": "Afridi cricket ground Shekhan",
+    "notes": "Adnan Khan s/o Itibar khan\n\nuser.bw0575",
+    "packageId": "NoJHimLohL4Nh82R7pc6",
+    "cnic": "1730158833999",
+    "connectionType": "wireless",
+    "userId": "user.bw0575",
+    "monthlyBill": 3000,
+    "joinDate": {
+      "_seconds": 1795455190,
+      "_nanoseconds": 717462000
+    },
+    "phone": "03365600215",
+    "nextDueDate": {
+      "_seconds": 1798009200,
+      "_nanoseconds": 0
+    },
+    "name": "Adnan Khan s/o Itibar khan",
+    "status": "active",
+    "createdAt": {
+      "_seconds": 1795455362,
+      "_nanoseconds": 227000000
+    }
+  },
+  {
     "id": "9218bd53-520c-4a64-bb4f-0d338d0aeb4e",
     "name": "Shah Azam Merikhel",
     "phone": "03322837219",
@@ -233,7 +408,6 @@
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
-    "status": "active",
     "notes": "",
     "userId": "user.bw0567",
     "joinDate": {
@@ -247,7 +421,8 @@
     "createdAt": {
       "_seconds": 1794329933,
       "_nanoseconds": 890000000
-    }
+    },
+    "status": "inactive"
   },
   {
     "id": "9564d9fe-6d5c-4a50-af5d-bb21dd06995e",
@@ -277,26 +452,26 @@
   {
     "id": "99d08671-ca75-4ce6-bce7-f4261e464bde",
     "name": "Muneeb Shah s/o Muqarab Shah",
-    "phone": "03365562360",
     "cnic": "2120109133369",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
     "notes": "",
-    "userId": null,
     "joinDate": {
       "_seconds": 1793041200,
-      "_nanoseconds": 0
-    },
-    "nextDueDate": {
-      "_seconds": 1795762800,
       "_nanoseconds": 0
     },
     "createdAt": {
       "_seconds": 1793805575,
       "_nanoseconds": 120000000
+    },
+    "monthlyBill": 4500,
+    "phone": "03119331644",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "userId": "user.bw0554",
+    "nextDueDate": {
+      "_seconds": 1798441200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -305,23 +480,23 @@
     "phone": "03358004006",
     "cnic": "2120125237391",
     "address": "",
-    "connectionType": "fiber",
-    "packageId": "3JQTYJsZ9x6gyGQvslcx",
-    "monthlyBill": 2000,
     "status": "active",
     "notes": "",
-    "userId": null,
     "joinDate": {
       "_seconds": 1793300400,
-      "_nanoseconds": 0
-    },
-    "nextDueDate": {
-      "_seconds": 1796022000,
       "_nanoseconds": 0
     },
     "createdAt": {
       "_seconds": 1793806892,
       "_nanoseconds": 836000000
+    },
+    "connectionType": "wireless",
+    "monthlyBill": 4500,
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "userId": "rasheedpco2@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1798614000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -386,14 +561,15 @@
     "status": "active",
     "notes": "Username: acbara012@frontierbb9; Panel: NASR (old panel); IP: 100.99.111.46",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794596400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797231600,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "akber080_frontierbb9",
@@ -420,22 +596,26 @@
   {
     "id": "ali057_frontierbb9",
     "name": "Ali",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
     "notes": "Username: ali057@frontierbb9; Panel: NASR (old panel); IP: 100.99.85.124",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795887769,
+      "_nanoseconds": 439000000
+    },
+    "phone": "03216688889",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2112345678765",
+    "userId": "ali057@frontierbb9",
+    "monthlyBill": 5000,
+    "nextDueDate": {
+      "_seconds": 1798441200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -445,19 +625,20 @@
     "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: alimarjan0102@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795374000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 6000,
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
+    },
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "userId": null
   },
   {
     "id": "amir058_frontierbb9",
@@ -475,11 +656,11 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
     "nextDueDate": {
-      "_seconds": 1795719600,
+      "_seconds": 1798354800,
       "_nanoseconds": 0
-    },
-    "userId": null
+    }
   },
   {
     "id": "amjadkhan095_frontierbb9",
@@ -531,65 +712,76 @@
   {
     "id": "aryaz093_frontierbb9",
     "name": "Aryaz093",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: aryaz093@frontierbb9; Panel: Jazz",
-    "joinDate": null,
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
-    "nextDueDate": {
-      "_seconds": 1795978800,
-      "_nanoseconds": 0
+    "monthlyBill": 3000,
+    "joinDate": {
+      "_seconds": 1796043765,
+      "_nanoseconds": 95181000
     },
-    "userId": null
+    "phone": "03035191994",
+    "packageId": "2WGMBotAr7J8lyQsKyKx",
+    "cnic": "2120000000000",
+    "userId": "aryaz093@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1798614000,
+      "_nanoseconds": 0
+    }
   },
   {
     "id": "asad0103_frontierbb9",
     "name": "Asad0103",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: asad0103@frontierbb9; Panel: Jazz; IP: 100.99.47.155",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794337200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3500,
+    "joinDate": {
+      "_seconds": 1794391120,
+      "_nanoseconds": 275000000
+    },
+    "notes": "Username: ; Panel: Jazz; IP: 100.99.47.155",
+    "phone": "03023892389",
+    "packageId": "t3qFBA75mi0VIU2cS5cy",
+    "cnic": "2101283972917",
+    "userId": "asad0103@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1796972400,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "asif020_frontierbb9",
     "name": "Asif020",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
     "notes": "Username: asif020@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795287600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4250,
+    "joinDate": {
+      "_seconds": 1795366753,
+      "_nanoseconds": 165439000
+    },
+    "phone": "03120096831",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2120000000000",
+    "userId": "asif020@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797922800,
+      "_nanoseconds": 0
     }
   },
   {
@@ -620,22 +812,26 @@
   {
     "id": "ateeq021_frontierbb9",
     "name": "Ateeq021",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: ateeq021@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794337200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794391359,
+      "_nanoseconds": 856000000
+    },
+    "phone": "03215647883",
+    "cnic": "2125647885765",
+    "userId": "ateeq021@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1796972400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -712,23 +908,23 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
     "notes": "Username: burhan092@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795546800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 6500,
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "c3fdb521-87cd-4c98-a7ed-9c4011f40e35",
     "name": "Zia Shahid s/o Khanim ullah",
-    "phone": "03139121352",
     "cnic": "1730148008069",
     "address": "",
     "connectionType": "wireless",
@@ -736,18 +932,19 @@
     "monthlyBill": 6000,
     "status": "active",
     "notes": "",
-    "userId": null,
     "joinDate": {
       "_seconds": 1793041200,
-      "_nanoseconds": 0
-    },
-    "nextDueDate": {
-      "_seconds": 1795762800,
       "_nanoseconds": 0
     },
     "createdAt": {
       "_seconds": 1793805691,
       "_nanoseconds": 163000000
+    },
+    "phone": "03339121352",
+    "userId": "user.bw0552",
+    "nextDueDate": {
+      "_seconds": 1798354800,
+      "_nanoseconds": 0
     }
   },
   {
@@ -786,18 +983,18 @@
     "monthlyBill": 4250,
     "status": "active",
     "notes": "",
-    "userId": null,
     "joinDate": {
       "_seconds": 1792954800,
-      "_nanoseconds": 0
-    },
-    "nextDueDate": {
-      "_seconds": 1795676400,
       "_nanoseconds": 0
     },
     "createdAt": {
       "_seconds": 1793805300,
       "_nanoseconds": 42000000
+    },
+    "userId": "user.bw0550",
+    "nextDueDate": {
+      "_seconds": 1798268400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -823,6 +1020,31 @@
     "nextDueDate": {
       "_seconds": 1796799600,
       "_nanoseconds": 0
+    }
+  },
+  {
+    "id": "e1805769-531b-4afa-bfed-3300a8e71c1b",
+    "name": "Numan khan s/o Muhammad Akram",
+    "phone": "03361965110",
+    "cnic": "2120109436047",
+    "address": "",
+    "connectionType": "wireless",
+    "packageId": "NoJHimLohL4Nh82R7pc6",
+    "monthlyBill": 3000,
+    "status": "active",
+    "notes": "",
+    "userId": "user.bw0568",
+    "joinDate": {
+      "_seconds": 1794407115,
+      "_nanoseconds": 692000000
+    },
+    "nextDueDate": {
+      "_seconds": 1796972400,
+      "_nanoseconds": 0
+    },
+    "createdAt": {
+      "_seconds": 1794407506,
+      "_nanoseconds": 166000000
     }
   },
   {
@@ -884,14 +1106,15 @@
     "status": "active",
     "notes": "Username: faheem023@frontierbb9; Panel: NASR (old panel); IP: 100.99.115.173",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794510000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797231600,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "faizullah037_frontierbb9",
@@ -927,14 +1150,15 @@
     "status": "active",
     "notes": "Username: fawad056@frontierbb9; Panel: NASR (old panel); IP: 100.99.46.244",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794942000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797577200,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "gullnawaz0508",
@@ -943,8 +1167,6 @@
     "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: Gullnawaz0508; Panel: Jazz",
     "joinDate": null,
@@ -952,31 +1174,37 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
+    "monthlyBill": 6500,
     "nextDueDate": {
-      "_seconds": 1795719600,
+      "_seconds": 1798354800,
       "_nanoseconds": 0
     },
-    "userId": null
+    "packageId": "73gB6paNLzYVVN65CFbN"
   },
   {
     "id": "gulm0101_frontierbb9",
     "name": "Gul Muhammad",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: gulm0101@frontierbb9; Panel: NASR (old panel); IP: 100.99.67.252",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795201200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3500,
+    "joinDate": {
+      "_seconds": 1795274113,
+      "_nanoseconds": 69863000
+    },
+    "phone": "03379141437",
+    "packageId": "t3qFBA75mi0VIU2cS5cy",
+    "cnic": "2120000000000",
+    "userId": "gulm0101@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797836400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -1007,64 +1235,76 @@
   {
     "id": "haleemabara_frontierbb9",
     "name": "Haleema Qasim",
-    "phone": "",
-    "cnic": "",
     "address": "",
-    "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
     "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: haleemabara@frontierbb9; Panel: NASR (old panel); IP: 100.99.49.181",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794942000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795349548,
+      "_nanoseconds": 755000000
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.49.181",
+    "phone": "03234567654",
+    "packageId": "ljflungsVPeaSPnH7YzC",
+    "cnic": "2112345678765",
+    "connectionType": "fiber",
+    "userId": "haleemabara@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797922800,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "haroon05_frontierbb9",
     "name": "haroon05",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
     "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: haroon05@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794510000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794815490,
+      "_nanoseconds": 680000000
+    },
+    "phone": "03471926261",
+    "cnic": "2111111111111",
+    "userId": "haroon05@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797145200,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "home_frontierbb9",
-    "name": "Nasr",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: home@frontierbb9; Panel: NASR (old panel); IP: 100.99.50.175",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794337200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3000,
+    "phone": "03229174531",
+    "name": "Lalsher",
+    "packageId": "NoJHimLohL4Nh82R7pc6",
+    "cnic": "1730127393727",
+    "userId": "Home@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1796972400,
+      "_nanoseconds": 0
+    },
+    "joinDate": {
+      "_seconds": 1791572400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -1078,16 +1318,16 @@
     "monthlyBill": 2500,
     "notes": "Username: hussain003@frontierbb9; Panel: NASR (old panel); IP: 100.99.121.84; Old plan 7 Mbps, mapped to 8 Mbps",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1793818800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
     "userId": null,
-    "status": "inactive"
+    "status": "active",
+    "nextDueDate": {
+      "_seconds": 1797145200,
+      "_nanoseconds": 0
+    }
   },
   {
     "id": "ibrahim030_frontierbb9",
@@ -1097,38 +1337,43 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: ibrahim030@frontierbb9; Panel: NASR (old panel); IP: 100.99.68.1",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 3000,
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "ibrahim090_frontierbb9",
     "name": "Ibrahim090",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: ibrahim090@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795374000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795881990,
+      "_nanoseconds": 537000000
+    },
+    "notes": "home wifi",
+    "phone": "03323383234",
+    "cnic": "2123456765456",
+    "userId": "ibrahim090@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1798441200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -1203,23 +1448,27 @@
   {
     "id": "imtiaztextile_frontierbb9",
     "name": "Imtiaz Textile",
-    "phone": "",
-    "cnic": "",
     "address": "",
-    "connectionType": "wireless",
-    "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
     "notes": "Username: imtiaztextile@frontierbb9; Panel: NASR (old panel); IP: 100.99.73.252",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794596400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797231600,
+      "_nanoseconds": 0
+    },
+    "monthlyBill": 1000,
+    "joinDate": {
+      "_seconds": 1795888257,
+      "_nanoseconds": 78000000
+    },
+    "phone": "03013028683",
+    "packageId": "k52oIDASkmriRGiNj4JO",
+    "cnic": "2121211111111",
+    "connectionType": "fiber",
+    "userId": "imtiaztextile@frontierbb9"
   },
   {
     "id": "iqbalbrother013_frontierbb9",
@@ -1321,14 +1570,15 @@
     "status": "active",
     "notes": "Username: javidbara77@frontierbb9; Panel: NASR (old panel); IP: 100.99.100.240",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795287600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797922800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "javidpco0104_frontierbb9",
@@ -1340,18 +1590,18 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
-    "monthlyBill": 5500,
     "joinDate": {
       "_seconds": 1793468345,
       "_nanoseconds": 86000000
     },
-    "phone": "03111111111",
     "packageId": "aUzdxiN8LXrgPTycpwLV",
     "cnic": "2111111111111",
     "connectionType": "fiber",
-    "userId": null,
+    "phone": "03339146388",
+    "userId": "javidpco0104@frontierbb9",
+    "monthlyBill": 5000,
     "nextDueDate": {
-      "_seconds": 1795978800,
+      "_seconds": 1798614000,
       "_nanoseconds": 0
     }
   },
@@ -1389,34 +1639,39 @@
     "status": "active",
     "notes": "Username: kashif@frontierbb9; Panel: NASR (old panel); IP: 100.99.117.111; Old plan 5 Mbps, mapped to 8 Mbps",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "khalid013_frontierbb9",
     "name": "Khalid013",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: khalid013@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794337200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794391871,
+      "_nanoseconds": 868000000
+    },
+    "phone": "03222222211",
+    "cnic": "2120119494995",
+    "userId": "khalid013@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1796972400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -1465,64 +1720,76 @@
   {
     "id": "lalghameentem_frontierbb9",
     "name": "lalghameentem",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: lalghameentem@frontierbb9; Panel: Jazz; IP: 100.99.121.141",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795546800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795622903,
+      "_nanoseconds": 207000000
+    },
+    "notes": "Username: ; Panel: Jazz; IP: 100.99.121.141",
+    "phone": "03312266372",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2120327182727",
+    "userId": "lalghameentem@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "maazbara_frontierbb9",
     "name": "Mazz Khalil s/o Masam Khan Khalil",
-    "phone": "",
-    "cnic": "",
     "address": "",
-    "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: maazbara@frontierbb9; Panel: NASR (old panel); IP: 100.99.103.2",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795201200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 2000,
+    "joinDate": {
+      "_seconds": 1795274231,
+      "_nanoseconds": 870138000
+    },
+    "phone": "03311147548",
+    "packageId": "3JQTYJsZ9x6gyGQvslcx",
+    "cnic": "2120000000000",
+    "connectionType": "fiber",
+    "userId": "maazbara@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797836400,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "madil_frontierbb9",
     "name": "madil",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: madil@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795114800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795167900,
+      "_nanoseconds": 553373000
+    },
+    "phone": "03334645097",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "cnic": "2120120202888",
+    "userId": "madil@frontierbb",
+    "monthlyBill": 6000,
+    "nextDueDate": {
+      "_seconds": 1797750000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -1550,15 +1817,11 @@
   {
     "id": "masud099_frontierbb9",
     "name": "Insaf Lucky Draw",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "73gB6paNLzYVVN65CFbN",
     "monthlyBill": 6000,
     "status": "active",
-    "notes": "Username: masud099@frontierbb9; Panel: Jazz; IP: 100.99.13.251",
-    "joinDate": null,
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
@@ -1567,7 +1830,14 @@
       "_seconds": 1796367600,
       "_nanoseconds": 0
     },
-    "userId": null
+    "joinDate": {
+      "_seconds": 1794379899,
+      "_nanoseconds": 115000000
+    },
+    "notes": "; Panel: Jazz; IP: 100.99.13.251",
+    "phone": "03032222222",
+    "cnic": "1730193851623",
+    "userId": "masud099@frontierbb9"
   },
   {
     "id": "mkhan075_frontierbb9",
@@ -1577,18 +1847,19 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: mkhan075@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4250,
+    "nextDueDate": {
+      "_seconds": 1797577200,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "mnasir072_frontierbb9",
@@ -1660,15 +1931,12 @@
   {
     "id": "mshah074_frontierbb9",
     "name": "Mshah074 Ayubshah",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
     "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: mshah074@frontierbb9; Panel: Jazz",
-    "joinDate": null,
     "nextDueDate": {
       "_seconds": 1795028400,
       "_nanoseconds": 0
@@ -1676,27 +1944,38 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "joinDate": {
+      "_seconds": 1795156298,
+      "_nanoseconds": 236000000
+    },
+    "phone": "03111111111",
+    "cnic": "2111111111111",
+    "userId": "mshah074@frontierbb9"
   },
   {
     "id": "mubeen017_frontierbb9",
     "name": "Mubeen017",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: mubeen017@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794682800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795542879,
+      "_nanoseconds": 233000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03338995122",
+    "cnic": "2120123456764",
+    "userId": "mubeen017@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
     }
   },
   {
@@ -1707,18 +1986,19 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: muhammad0506@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 3500,
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "mushtaq044_frontierbb9",
@@ -1792,23 +2072,27 @@
   {
     "id": "naikmbara0517_frontierbb9",
     "name": "Naik Muhammad",
-    "phone": "",
-    "cnic": "",
     "address": "",
-    "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: naikmbara0517@frontierbb9; Panel: NASR (old panel); IP: 100.99.5.185",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794423600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "joinDate": {
+      "_seconds": 1794487924,
+      "_nanoseconds": 529000000
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.5.185",
+    "cnic": "2120369956495",
+    "userId": "naikmbara0517@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797058800,
+      "_nanoseconds": 0
+    },
+    "monthlyBill": 3000,
+    "phone": "03068181684",
+    "packageId": "ljflungsVPeaSPnH7YzC",
+    "connectionType": "fiber"
   },
   {
     "id": "naqib08_frontierbb9",
@@ -1860,15 +2144,10 @@
   {
     "id": "nasrullah_frontierbb9",
     "name": "Nasrullah",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "eqvt79bClPwGPRP6HZDj",
     "monthlyBill": 2500,
-    "status": "active",
-    "notes": "Username: nasrullah@frontierbb9; Panel: NASR (old panel); IP: 100.99.73.146; Old plan 5 Mbps, mapped to 8 Mbps",
-    "joinDate": null,
     "nextDueDate": {
       "_seconds": 1794337200,
       "_nanoseconds": 0
@@ -1876,27 +2155,40 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "joinDate": {
+      "_seconds": 1794393804,
+      "_nanoseconds": 83000000
+    },
+    "notes": "; Panel: NASR (old panel); IP: 100.99.73.146; Old plan 5 Mbps, mapped to 8 Mbps",
+    "phone": "03332002898",
+    "cnic": "2111111111111",
+    "userId": "nasrullah@frontierbb9",
+    "status": "inactive"
   },
   {
     "id": "naveedbara085_frontierbb9",
-    "name": "Naveed ullah",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: naveedbara085@frontierbb9; Panel: NASR (old panel); IP: 100.99.84.76",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794423600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 6000,
+    "joinDate": {
+      "_seconds": 1795155782,
+      "_nanoseconds": 913000000
+    },
+    "phone": "03334040238",
+    "name": "Naveedullah085",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "cnic": "2121010201010",
+    "userId": "user.bw0569",
+    "nextDueDate": {
+      "_seconds": 1796972400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -1908,7 +2200,6 @@
     "connectionType": "wireless",
     "packageId": "eqvt79bClPwGPRP6HZDj",
     "monthlyBill": 2500,
-    "status": "active",
     "notes": "Username: nawaz@frontierbb9; Panel: NASR (old panel); IP: 100.99.25.83; Old plan 5 Mbps, mapped to 8 Mbps",
     "joinDate": null,
     "nextDueDate": {
@@ -1918,7 +2209,9 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "userId": null,
+    "status": "inactive"
   },
   {
     "id": "nawazcxn",
@@ -1936,11 +2229,11 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
     "nextDueDate": {
-      "_seconds": 1795633200,
+      "_seconds": 1798354800,
       "_nanoseconds": 0
-    },
-    "userId": null
+    }
   },
   {
     "id": "nazeekhan0517",
@@ -2000,11 +2293,11 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
     "nextDueDate": {
-      "_seconds": 1795719600,
+      "_seconds": 1798354800,
       "_nanoseconds": 0
-    },
-    "userId": null
+    }
   },
   {
     "id": "noorwali09_frontierbb9",
@@ -2014,18 +2307,19 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: noorwali09@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794423600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4250,
+    "nextDueDate": {
+      "_seconds": 1797058800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "qadeer041_frontierbb9",
@@ -2070,52 +2364,59 @@
     "cnic": "2122222222222",
     "userId": null,
     "nextDueDate": {
-      "_seconds": 1795892400,
+      "_seconds": 1798527600,
       "_nanoseconds": 0
     }
   },
   {
     "id": "qasim031_frontierbb9",
     "name": "Qasim khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: qasim031@frontierbb9; Panel: NASR (old panel); IP: 100.99.27.192",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3500,
+    "joinDate": {
+      "_seconds": 1795879337,
+      "_nanoseconds": 297000000
+    },
+    "phone": "03329911897",
+    "packageId": "t3qFBA75mi0VIU2cS5cy",
+    "cnic": "2123454323432",
+    "userId": "qasim031@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "rabi059_frontierbb9",
     "name": "Rabi059",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: rabi059@frontierbb9; Panel: Jazz",
-    "joinDate": null,
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
-    "nextDueDate": {
-      "_seconds": 1795806000,
-      "_nanoseconds": 0
+    "monthlyBill": 3000,
+    "joinDate": {
+      "_seconds": 1795879912,
+      "_nanoseconds": 491000000
     },
-    "userId": null
+    "notes": "Username: ; rabi059@frontierbb9Panel: Jazz",
+    "phone": "03116216151",
+    "packageId": "2WGMBotAr7J8lyQsKyKx",
+    "cnic": "2112345675456",
+    "userId": "rabi059@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1798441200,
+      "_nanoseconds": 0
+    }
   },
   {
     "id": "rafiq088_frontierbb9",
@@ -2167,8 +2468,6 @@
     "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: rahamsher0508@frontierbb9; Panel: NASR (old panel); IP: 100.99.104.212",
     "joinDate": null,
@@ -2176,11 +2475,13 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
+    "monthlyBill": 4250,
     "nextDueDate": {
-      "_seconds": 1795633200,
+      "_seconds": 1798268400,
       "_nanoseconds": 0
     },
-    "userId": null
+    "packageId": "1l1bY3cw2LssPpCFeLtp"
   },
   {
     "id": "rahmat025_frontierbb9",
@@ -2238,48 +2539,48 @@
     "status": "active",
     "notes": "Username: raziq07@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794510000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797145200,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "riaz06_frontierbb9",
     "name": "Riaz06",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: riaz06@frontierbb9; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4250,
+    "notes": "Username: ; Panel: Jazz",
+    "joinDate": {
+      "_seconds": 1795083103,
+      "_nanoseconds": 146122000
+    },
+    "phone": "03038006336",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2120111111111",
+    "userId": "riaz06@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797663600,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "sabeel018_frontierbb9",
     "name": "Sabeel018",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
-    "status": "active",
-    "notes": "Username: sabeel018@frontierbb9; Panel: Jazz",
-    "joinDate": null,
     "nextDueDate": {
       "_seconds": 1794337200,
       "_nanoseconds": 0
@@ -2287,7 +2588,16 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "joinDate": {
+      "_seconds": 1794560587,
+      "_nanoseconds": 561000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03048262916",
+    "cnic": "2120382836291",
+    "userId": "sabeel018@frontierbb9",
+    "status": "inactive"
   },
   {
     "id": "safiullah0501",
@@ -2296,8 +2606,6 @@
     "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: Safiullah0501; Panel: Jazz",
     "joinDate": null,
@@ -2305,11 +2613,13 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
+    "monthlyBill": 3500,
     "nextDueDate": {
-      "_seconds": 1795806000,
+      "_seconds": 1798441200,
       "_nanoseconds": 0
     },
-    "userId": null
+    "packageId": "t3qFBA75mi0VIU2cS5cy"
   },
   {
     "id": "sahibnoor033_frontierbb9",
@@ -2340,38 +2650,43 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: sajid011@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795028400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4500,
+    "nextDueDate": {
+      "_seconds": 1797663600,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "sajid0300_frontierbb9",
     "name": "Sajid s/o Tanidar",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: sajid0300@frontierbb9; Panel: NASR (old panel); IP: 100.99.4.29",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795374000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795533522,
+      "_nanoseconds": 129000000
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.4.29",
+    "phone": "03318810714",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2120173301721",
+    "userId": "sajid0300@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
     }
   },
   {
@@ -2381,39 +2696,44 @@
     "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: salman024@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4500,
+    "nextDueDate": {
+      "_seconds": 1798268400,
+      "_nanoseconds": 0
+    },
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "userId": null
   },
   {
     "id": "samillah029_frontierbb9",
     "name": "Samiullah Nawya",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: samillah029@frontierbb9; Panel: NASR (old panel); IP: 100.99.119.115",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794769200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794813685,
+      "_nanoseconds": 966000000
+    },
+    "phone": "03334090453",
+    "cnic": "2120112345674",
+    "userId": "samillah029@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -2444,22 +2764,26 @@
   {
     "id": "shahazam097_frontierbb9",
     "name": "Shah Azam",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: shahazam097@frontierbb9; Panel: NASR (old panel); IP: 100.99.85.51",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794510000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794560301,
+      "_nanoseconds": 828000000
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.85.51",
+    "phone": "03111111111",
+    "cnic": "2120178633709",
+    "userId": "shahazam097@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797145200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -2490,22 +2814,26 @@
   {
     "id": "shahfaisalbara_frontierbb9",
     "name": "shahfaisalbara s/o Bakhat Munir",
-    "phone": "",
-    "cnic": "",
     "address": "",
-    "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: shahfaisalbara@frontierbb9; Panel: NASR (old panel); IP: 100.99.113.99",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795028400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3000,
+    "joinDate": {
+      "_seconds": 1795155990,
+      "_nanoseconds": 803000000
+    },
+    "phone": "03349371414",
+    "packageId": "U0FerIiX5V0axTLkdxvL",
+    "cnic": "2123456787654",
+    "connectionType": "fiber",
+    "userId": "shahfaisalbara@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797663600,
+      "_nanoseconds": 0
     }
   },
   {
@@ -2554,22 +2882,26 @@
   {
     "id": "shakeel010_frontierbb9",
     "name": "Shakeel Afridi",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
     "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: shakeel010@frontierbb9; Panel: NASR (old panel); IP: 100.99.79.51",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794682800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794765697,
+      "_nanoseconds": 974000000
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.79.51",
+    "phone": "03111111111",
+    "cnic": "2191111111111",
+    "userId": "shakeel010@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -2584,34 +2916,39 @@
     "status": "active",
     "notes": "Username: shakir022@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797663600,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "shakir081_frontierbb9",
     "name": "Atiq s/o Azam khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: shakir081@frontierbb9; Panel: Jazz; IP: 100.99.105.181",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795028400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3000,
+    "joinDate": {
+      "_seconds": 1795451835,
+      "_nanoseconds": 713052000
+    },
+    "phone": "03179827945",
+    "packageId": "NoJHimLohL4Nh82R7pc6",
+    "cnic": "2120000000001",
+    "userId": "shakir081@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797750000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -2639,45 +2976,52 @@
   {
     "id": "suleman089_frontierbb9",
     "name": "Suleman Frame",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: suleman089@frontierbb9; Panel: NASR (old panel); IP: 100.99.28.10",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794337200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794560239,
+      "_nanoseconds": 878000000
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.28.10",
+    "phone": "03111111111",
+    "cnic": "2111111111111",
+    "userId": "suleman089@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "suliman0502",
-    "name": "Suliman",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: Suliman0502; Panel: Jazz",
-    "joinDate": null,
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
-    "nextDueDate": {
-      "_seconds": 1795633200,
-      "_nanoseconds": 0
+    "joinDate": {
+      "_seconds": 1795802400,
+      "_nanoseconds": 711000000
     },
-    "userId": null
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03305686469",
+    "name": "Suliman0502",
+    "cnic": "2123456787654",
+    "userId": "Suliman0502",
+    "nextDueDate": {
+      "_seconds": 1798268400,
+      "_nanoseconds": 0
+    }
   },
   {
     "id": "surat066_frontierbb9",
@@ -2735,34 +3079,39 @@
     "status": "active",
     "notes": "Username: tariq004@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794337200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1796972400,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "tariqnala0505_frontierbb9",
     "name": "Tariq Nala",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: tariqnala0505@frontierbb9; Panel: NASR (old panel); IP: 100.99.62.229",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794769200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794806773,
+      "_nanoseconds": 328000000
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.62.229",
+    "phone": "03311415160",
+    "cnic": "2120135109763",
+    "userId": "tariqnala0505@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797404400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -2789,24 +3138,28 @@
   },
   {
     "id": "user.bw0501",
-    "name": "Amjad Ali",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0501; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794423600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797145200,
+      "_nanoseconds": 0
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795885701,
+      "_nanoseconds": 816000000
+    },
+    "phone": "03308353802",
+    "name": "Amjad Ali 0501",
+    "cnic": "2111111111111",
+    "userId": "user.bw0501"
   },
   {
     "id": "user.bw05010",
@@ -2816,81 +3169,94 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: user.bw05010; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794596400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 3000,
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0502",
     "name": "Abid khan s/o Ibrahim",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: user.bw0502; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794510000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3000,
+    "joinDate": {
+      "_seconds": 1794582858,
+      "_nanoseconds": 427294000
+    },
+    "notes": "",
+    "phone": "03131353042",
+    "packageId": "NoJHimLohL4Nh82R7pc6",
+    "cnic": "2120174724831",
+    "userId": "user.bw0502",
+    "nextDueDate": {
+      "_seconds": 1797145200,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0503",
     "name": "Saqib s/o Mast Ali Khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0503; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794510000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 6000,
+    "joinDate": {
+      "_seconds": 1795154888,
+      "_nanoseconds": 316000000
+    },
+    "phone": "03211910520",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "cnic": "2112345678765",
+    "userId": "user.bw0503",
+    "nextDueDate": {
+      "_seconds": 1797145200,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0504",
     "name": "Ghazi Gul",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: user.bw0504; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794510000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "joinDate": {
+      "_seconds": 1795019849,
+      "_nanoseconds": 641660000
+    },
+    "cnic": "3131313131313",
+    "userId": "user.bw0504",
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
+    },
+    "monthlyBill": 3000,
+    "phone": "03308074750",
+    "packageId": "2WGMBotAr7J8lyQsKyKx"
   },
   {
     "id": "user.bw0506",
@@ -2916,106 +3282,126 @@
   {
     "id": "user.bw0507",
     "name": "Hazrat Sher s/o Tamin khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: user.bw0507; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794682800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1794763463,
+      "_nanoseconds": 267000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03413163737",
+    "cnic": "2123937282723",
+    "userId": "user.bw0507",
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0511",
     "name": "Siraj s/o hunar khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
-    "notes": "Username: user.bw0511; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794596400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1794763714,
+      "_nanoseconds": 544000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03111111111",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2111111111111",
+    "userId": "user.bw0511",
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0512",
     "name": "M Ishaq s/o Anwar ul haq",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: user.bw0512; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794682800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794765418,
+      "_nanoseconds": 540000000
+    },
+    "phone": "03111111111",
+    "cnic": "2122222222222",
+    "userId": "user.bw0512",
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0513",
     "name": "Abdullah s/o Surat Khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0513; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794682800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794814689,
+      "_nanoseconds": 635000000
+    },
+    "phone": "03149058425",
+    "cnic": "2111111111111",
+    "userId": "user.bw0513",
+    "nextDueDate": {
+      "_seconds": 1797404400,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0514",
     "name": "Jalal s/o Sarozar khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: user.bw0514; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794682800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1794765575,
+      "_nanoseconds": 462000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03111111111",
+    "cnic": "2121111111111",
+    "userId": "user.bw0514",
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3027,7 +3413,6 @@
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
-    "status": "active",
     "notes": "Username: user.bw0515; Panel: Jazz",
     "joinDate": null,
     "nextDueDate": {
@@ -3037,27 +3422,33 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "userId": null,
+    "status": "inactive"
   },
   {
     "id": "user.bw0516",
     "name": "Rahid ullah s/o Ownar Jan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: user.bw0516; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794942000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4250,
+    "joinDate": {
+      "_seconds": 1795018950,
+      "_nanoseconds": 821110000
+    },
+    "phone": "03222822612",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2102106464949",
+    "userId": "user.bw0516",
+    "nextDueDate": {
+      "_seconds": 1797577200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3072,55 +3463,64 @@
     "status": "active",
     "notes": "Username: user.bw0517; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794682800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0518",
     "name": "Ajmal khan s/o zar bahadar",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0518; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794769200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794823210,
+      "_nanoseconds": 113000000
+    },
+    "phone": "03456789876",
+    "cnic": "2112345678987",
+    "userId": "user.bw0518",
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0519",
-    "name": "Muhammad Mustafa s/o Abdul Ghaffar khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: user.bw0519; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794769200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795113543,
+      "_nanoseconds": 591000000
+    },
+    "phone": "03333333333",
+    "name": "ilyas",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2121111111111",
+    "userId": "user.bw0519",
+    "monthlyBill": 4500,
+    "nextDueDate": {
+      "_seconds": 1797577200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3131,18 +3531,19 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: user.bw0520; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 3500,
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0521",
@@ -3156,34 +3557,39 @@
     "status": "active",
     "notes": "Username: user.bw0521; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797750000,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0522",
     "name": "Jehanzaib Afridi s/o M Nawaz",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: user.bw0522; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795028400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 6000,
+    "notes": "Username: ; Panel: Jazz",
+    "joinDate": {
+      "_seconds": 1795082997,
+      "_nanoseconds": 165495000
+    },
+    "phone": "03319793728",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "cnic": "2120000000000",
+    "userId": "user.bw0522",
+    "nextDueDate": {
+      "_seconds": 1797663600,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3198,14 +3604,15 @@
     "status": "active",
     "notes": "Username: user.bw0523; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795028400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797663600,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0524",
@@ -3215,18 +3622,19 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0524; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4250,
+    "nextDueDate": {
+      "_seconds": 1797577200,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0525",
@@ -3251,23 +3659,27 @@
   },
   {
     "id": "user.bw0526",
-    "name": "Salman s/o Adil khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "73gB6paNLzYVVN65CFbN",
     "monthlyBill": 6000,
     "status": "active",
     "notes": "Username: user.bw0526; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795028400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795108692,
+      "_nanoseconds": 746000000
+    },
+    "phone": "03427755527",
+    "name": "ismail",
+    "cnic": "2111111111111",
+    "userId": "user.bw0526",
+    "nextDueDate": {
+      "_seconds": 1797663600,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3294,64 +3706,76 @@
   {
     "id": "user.bw0528",
     "name": "Ilyes Ahmad s/ Jamshid khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: user.bw0528; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795114800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795158382,
+      "_nanoseconds": 949000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03329577403",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2123456765432",
+    "userId": "user.bw0528",
+    "nextDueDate": {
+      "_seconds": 1797750000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0529",
     "name": "Said Wali s/o Rokhan Shah",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: user.bw0529; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795201200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 3500,
+    "joinDate": {
+      "_seconds": 1795428221,
+      "_nanoseconds": 153000000
+    },
+    "notes": "Username:; Panel: Jazz",
+    "phone": "03339921885",
+    "packageId": "t3qFBA75mi0VIU2cS5cy",
+    "cnic": "2123456787654",
+    "userId": "user.bw0529",
+    "nextDueDate": {
+      "_seconds": 1798009200,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0530",
     "name": "Ibrahim s/o Ghuncha Gull",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: user.bw0530; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795201200,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4250,
+    "joinDate": {
+      "_seconds": 1795273597,
+      "_nanoseconds": 532221000
+    },
+    "phone": "03323383234",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2120000000000",
+    "userId": "user.bw0530",
+    "nextDueDate": {
+      "_seconds": 1797836400,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3399,23 +3823,27 @@
   {
     "id": "user.bw0533",
     "name": "Qaseem khan s/o mewa baz",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: user.bw0533; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795287600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797922800,
+      "_nanoseconds": 0
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795537824,
+      "_nanoseconds": 722000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03018084354",
+    "cnic": "2120126473055",
+    "userId": "user.bw0533"
   },
   {
     "id": "user.bw0534",
@@ -3446,59 +3874,68 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0535; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795374000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4500,
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0536",
     "name": "M Ayaz s/o Khan Zarshah",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
     "notes": "Username: user.bw0536; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795374000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1794818413,
+      "_nanoseconds": 899000000
+    },
+    "phone": "03211910520",
+    "cnic": "2111111111111",
+    "userId": "user.bw0536",
+    "monthlyBill": 3500,
+    "packageId": "t3qFBA75mi0VIU2cS5cy",
+    "nextDueDate": {
+      "_seconds": 1798009200,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0537",
     "name": "Nek Muhammad s/o Younas khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
-    "notes": "Username: user.bw0537; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795374000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795428057,
+      "_nanoseconds": 797000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03339011839",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2123456789876",
+    "userId": "user.bw0537",
+    "nextDueDate": {
+      "_seconds": 1798009200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3524,44 +3961,52 @@
   },
   {
     "id": "user.bw0539",
-    "name": "Gull Zali",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
     "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: user.bw0539; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795765834,
+      "_nanoseconds": 116000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03147005941",
+    "cnic": "2222223456787",
+    "userId": "user.bw0539",
+    "name": "zahid 0539",
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0540",
-    "name": "Abdul Salam s/o Masood Shah",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: user.bw0540; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795887051,
+      "_nanoseconds": 839000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03319000090",
+    "name": "Aftab alam s/o  Said alam",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "cnic": "2120153536205",
+    "userId": "user.bw0540",
+    "monthlyBill": 6500,
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3576,97 +4021,114 @@
     "status": "active",
     "notes": "Username: user.bw0541; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0542",
     "name": "Sher Alam S/O Noor jamal",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
     "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: user.bw0542; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795542179,
+      "_nanoseconds": 758000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03111111111",
+    "cnic": "2111111111111",
+    "userId": "user.bw0542",
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0543",
     "name": "Said Nawab S/O Gul Khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: user.bw0543; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4500,
+    "joinDate": {
+      "_seconds": 1795886726,
+      "_nanoseconds": 772000000
+    },
+    "phone": "03302601727",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2123456787654",
+    "userId": "user.bw0543",
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0544",
     "name": "Ijaz khan s/o Zia Ul Haq",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: user.bw0544; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795619027,
+      "_nanoseconds": 751000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03367818126",
+    "packageId": "73gB6paNLzYVVN65CFbN",
+    "cnic": "2123456787654",
+    "userId": "user.bw0544",
+    "monthlyBill": 6500,
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "user.bw0545",
     "name": "Muhammad Sajid s/o Naimat khan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: user.bw0545; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795460400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795537440,
+      "_nanoseconds": 583000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03425459187",
+    "cnic": "2120141577197",
+    "userId": "user.bw0545",
+    "nextDueDate": {
+      "_seconds": 1798095600,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3677,18 +4139,19 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0546; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795546800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4500,
+    "nextDueDate": {
+      "_seconds": 1798268400,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0547",
@@ -3698,18 +4161,19 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: user.bw0547; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795546800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 4500,
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0548",
@@ -3719,52 +4183,51 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "73gB6paNLzYVVN65CFbN",
-    "monthlyBill": 6000,
     "status": "active",
     "notes": "Username: user.bw0548; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795546800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "monthlyBill": 6500,
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "user.bw0549",
-    "name": "Wahid Rehman s/o minhaj uddin",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
-    "monthlyBill": 3000,
     "status": "active",
-    "notes": "Username: user.bw0549; Panel: Jazz",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795546800,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4250,
+    "joinDate": {
+      "_seconds": 1795617623,
+      "_nanoseconds": 347000000
+    },
+    "notes": "Username: ; Panel: Jazz",
+    "phone": "03330983945",
+    "name": "Walid Rehman s/o minhaj uddin",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2120196997631",
+    "userId": "user.bw0549",
+    "nextDueDate": {
+      "_seconds": 1798182000,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "userbf0520_frontierbb9",
     "name": "salman s/o Badshah",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
-    "notes": "Username: userbf0520@frontierbb9; Panel: NASR (old panel); IP: 100.99.94.255",
-    "joinDate": null,
     "nextDueDate": {
       "_seconds": 1794855600,
       "_nanoseconds": 0
@@ -3772,48 +4235,66 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.94.255",
+    "joinDate": {
+      "_seconds": 1794899389,
+      "_nanoseconds": 170722000
+    },
+    "phone": "03349289370",
+    "cnic": "2100000000000",
+    "userId": "userbf0520@frontierbb9",
+    "monthlyBill": 3500,
+    "packageId": "t3qFBA75mi0VIU2cS5cy"
   },
   {
     "id": "userbf0521_frontierbb9",
     "name": "Janbaz s/o Rahman ullah",
-    "phone": "",
-    "cnic": "",
     "address": "",
-    "connectionType": "wireless",
-    "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: userbf0521@frontierbb9; Panel: NASR (old panel); IP: 100.99.45.199",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 2000,
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.45.199",
+    "joinDate": {
+      "_seconds": 1794899488,
+      "_nanoseconds": 267820000
+    },
+    "phone": "03326006447",
+    "packageId": "3JQTYJsZ9x6gyGQvslcx",
+    "cnic": "2100000055888",
+    "userId": "userbf0521@frontierbb9",
+    "connectionType": "fiber",
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "userbw0535_frontierbb9",
     "name": "M Alam s/o Ghazi Marjan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "eqvt79bClPwGPRP6HZDj",
-    "monthlyBill": 2500,
     "status": "active",
-    "notes": "Username: userbw0535@frontierbb9; Panel: NASR (old panel); IP: 100.99.52.164; Old plan 7 Mbps, mapped to 8 Mbps",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795287600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "monthlyBill": 4250,
+    "notes": "Username: ; Panel: NASR (old panel); IP: 100.99.52.164; Old plan 7 Mbps, mapped to 8 Mbps",
+    "joinDate": {
+      "_seconds": 1795366561,
+      "_nanoseconds": 913335000
+    },
+    "phone": "03146466767",
+    "packageId": "1l1bY3cw2LssPpCFeLtp",
+    "cnic": "2128858888888",
+    "userId": "userbw0535@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797922800,
+      "_nanoseconds": 0
     }
   },
   {
@@ -3876,11 +4357,11 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
     "nextDueDate": {
-      "_seconds": 1795633200,
+      "_seconds": 1798268400,
       "_nanoseconds": 0
-    },
-    "userId": null
+    }
   },
   {
     "id": "wali049_frontierbb9",
@@ -3913,7 +4394,6 @@
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
     "monthlyBill": 4250,
-    "status": "active",
     "notes": "Username: waseembara0504@frontierbb9; Panel: NASR (old panel); IP: 100.99.53.199",
     "joinDate": null,
     "nextDueDate": {
@@ -3923,7 +4403,9 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "userId": null,
+    "status": "inactive"
   },
   {
     "id": "yahya021_frontierbb9",
@@ -3937,14 +4419,15 @@
     "status": "active",
     "notes": "Username: yahya021@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1795287600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797922800,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "yaseen015_frontierbb9",
@@ -3976,7 +4459,6 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "1l1bY3cw2LssPpCFeLtp",
-    "monthlyBill": 4250,
     "status": "active",
     "notes": "Username: yasir016@frontierbb9; Panel: NASR (old panel); IP: 100.99.65.57",
     "joinDate": null,
@@ -3984,11 +4466,12 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
+    "monthlyBill": 4500,
     "nextDueDate": {
-      "_seconds": 1795719600,
+      "_seconds": 1798354800,
       "_nanoseconds": 0
-    },
-    "userId": null
+    }
   },
   {
     "id": "younas043_frontierbb9",
@@ -4002,55 +4485,64 @@
     "status": "active",
     "notes": "Username: younas043@frontierbb9; Panel: Jazz",
     "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794596400,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "nextDueDate": {
+      "_seconds": 1797318000,
+      "_nanoseconds": 0
+    },
+    "userId": null
   },
   {
     "id": "zafar026_frontierbb9",
     "name": "Zafar / Sahir",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
-    "notes": "Username: zafar026@frontierbb9; Panel: NASR (old panel); IP: 100.99.23.229",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794855600,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "notes": "Username:",
+    "joinDate": {
+      "_seconds": 1794899173,
+      "_nanoseconds": 820469000
+    },
+    "phone": "03339296386",
+    "cnic": "2100088888888",
+    "userId": "zafar026@frontierbb9",
+    "monthlyBill": 3500,
+    "nextDueDate": {
+      "_seconds": 1797490800,
+      "_nanoseconds": 0
     }
   },
   {
     "id": "zahid002_frontierbb9",
     "name": "Zahid Iqbal",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
-    "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
     "status": "active",
     "notes": "Username: zahid002@frontierbb9; Panel: NASR (old panel); IP: 100.99.109.143",
-    "joinDate": null,
-    "nextDueDate": {
-      "_seconds": 1794942000,
-      "_nanoseconds": 0
-    },
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
+    },
+    "joinDate": {
+      "_seconds": 1795108062,
+      "_nanoseconds": 258000000
+    },
+    "phone": "03028839979",
+    "packageId": "2WGMBotAr7J8lyQsKyKx",
+    "cnic": "2120112345678",
+    "userId": "zahid002@frontierbb9",
+    "nextDueDate": {
+      "_seconds": 1797577200,
+      "_nanoseconds": 0
     }
   },
   {
@@ -4062,7 +4554,6 @@
     "connectionType": "wireless",
     "packageId": "eqvt79bClPwGPRP6HZDj",
     "monthlyBill": 2500,
-    "status": "active",
     "notes": "Username: zahid@frontierbb9; Panel: NASR (old panel); IP: 100.99.20.32; Old plan 5 Mbps, mapped to 8 Mbps",
     "joinDate": null,
     "nextDueDate": {
@@ -4072,7 +4563,9 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "userId": null,
+    "status": "inactive"
   },
   {
     "id": "zainullah0509",
@@ -4082,7 +4575,6 @@
     "address": "",
     "connectionType": "wireless",
     "packageId": "t3qFBA75mi0VIU2cS5cy",
-    "monthlyBill": 3500,
     "status": "active",
     "notes": "Username: zainullah0509; Panel: Jazz",
     "joinDate": null,
@@ -4090,24 +4582,20 @@
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
     },
+    "userId": null,
+    "monthlyBill": 3500,
     "nextDueDate": {
-      "_seconds": 1795719600,
+      "_seconds": 1798354800,
       "_nanoseconds": 0
-    },
-    "userId": null
+    }
   },
   {
     "id": "zeshan055_frontierbb9",
     "name": "Zeshan",
-    "phone": "",
-    "cnic": "",
     "address": "",
     "connectionType": "wireless",
     "packageId": "NoJHimLohL4Nh82R7pc6",
     "monthlyBill": 3000,
-    "status": "active",
-    "notes": "Username: zeshan055@frontierbb9; Panel: NASR (old panel); IP: 100.99.30.245",
-    "joinDate": null,
     "nextDueDate": {
       "_seconds": 1794250800,
       "_nanoseconds": 0
@@ -4115,7 +4603,16 @@
     "createdAt": {
       "_seconds": 1793193994,
       "_nanoseconds": 987000000
-    }
+    },
+    "joinDate": {
+      "_seconds": 1794376508,
+      "_nanoseconds": 459000000
+    },
+    "notes": "Panel: NASR (old panel); IP: 100.99.30.245",
+    "phone": "03339341458",
+    "cnic": "1730150502097",
+    "userId": "zeshan055@frontierbb9",
+    "status": "inactive"
   },
   {
     "id": "zubair096_frontierbb9",

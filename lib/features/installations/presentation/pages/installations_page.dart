@@ -1042,9 +1042,12 @@ class _InstallationsPageState extends State<InstallationsPage> {
               title: Text(dialogTitle),
               content: Form(
                 key: formKey,
-                child: SizedBox(
-                  width: 600,
-                  child: SingleChildScrollView(child: formContent),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: SizedBox(
+                    width: double.maxFinite,
+                    child: SingleChildScrollView(child: formContent),
+                  ),
                 ),
               ),
               actions: [

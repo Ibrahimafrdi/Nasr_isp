@@ -8,7 +8,7 @@ class AppColors {
   static const Color navyLight = Color(0xFF4A5568); // Light navy
 
   // Primary Blues
-  static const Color primaryBlue = Color(0xFF0F62FE); // Royal blue
+  static const Color primaryBlue = Color(0xFF0F766E); // Royal blue
   static const Color blueAccent = Color(0xFF0074E4); // Electric blue
   static const Color lightBlue = Color(0xFF0043CE); // Darker blue
   static const Color skyBlue = Color(0xFFE0F2FE); // Sky blue tint

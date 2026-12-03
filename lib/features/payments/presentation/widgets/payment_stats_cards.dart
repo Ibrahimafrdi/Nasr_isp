@@ -120,16 +120,26 @@ class PaymentStatsCards extends StatelessWidget {
           );
         }
 
-        // Mobile: 1 column
+        // Mobile: compact 2x2 grid
         return Column(
           children: [
-            billedCard,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: billedCard.compact()),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: collectedCard.compact()),
+              ],
+            ),
             const SizedBox(height: AppSpacing.sm),
-            collectedCard,
-            const SizedBox(height: AppSpacing.sm),
-            owedCard,
-            const SizedBox(height: AppSpacing.sm),
-            rateCard,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: owedCard.compact()),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: rateCard.compact()),
+              ],
+            ),
           ],
         );
       },
@@ -148,6 +158,7 @@ class _PaymentKpiCard extends StatelessWidget {
   final Color? progressColor;
   final String? badgeText;
   final Color? badgeColor;
+  final bool isCompact;
 
   const _PaymentKpiCard({
     required this.title,
@@ -160,15 +171,30 @@ class _PaymentKpiCard extends StatelessWidget {
     this.progressColor,
     this.badgeText,
     this.badgeColor,
+    this.isCompact = false,
   });
+
+  _PaymentKpiCard compact() => _PaymentKpiCard(
+        title: title,
+        value: value,
+        subtitle: subtitle,
+        icon: icon,
+        accentColor: accentColor,
+        bgColor: bgColor,
+        progress: progress,
+        progressColor: progressColor,
+        badgeText: badgeText,
+        badgeColor: badgeColor,
+        isCompact: true,
+      );
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.all(isCompact ? 10 : AppSpacing.lg),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(isCompact ? 12 : 16),
         border: Border.all(color: AppColors.lightGray),
         boxShadow: [
           BoxShadow(
@@ -186,15 +212,15 @@ class _PaymentKpiCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: isCompact ? 30 : 38,
+                height: isCompact ? 30 : 38,
                 decoration: BoxDecoration(
                   color: bgColor,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(isCompact ? 8 : 10),
                 ),
-                child: Icon(icon, color: accentColor, size: 20),
+                child: Icon(icon, color: accentColor, size: isCompact ? 16 : 20),
               ),
-              if (badgeText != null)
+              if (badgeText != null && !isCompact)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
@@ -212,13 +238,13 @@ class _PaymentKpiCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: isCompact ? 8 : AppSpacing.md),
 
           // Label
           Text(
             title,
             style: GoogleFonts.inter(
-              fontSize: 12,
+              fontSize: isCompact ? 11 : 12,
               fontWeight: FontWeight.w600,
               color: AppColors.darkGray,
             ),
@@ -228,46 +254,51 @@ class _PaymentKpiCard extends StatelessWidget {
           const SizedBox(height: 4),
 
           // Main Metric Value
-          Text(
-            value,
-            style: GoogleFonts.inter(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: AppColors.navyDark,
-              letterSpacing: -0.5,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: GoogleFonts.inter(
+                fontSize: isCompact ? 18 : 22,
+                fontWeight: FontWeight.w800,
+                color: AppColors.navyDark,
+                letterSpacing: -0.5,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 6),
+          if (!isCompact) ...[
+            const SizedBox(height: 6),
 
-          // Optional Progress Indicator
-          if (progress != null) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                backgroundColor: AppColors.lightGray.withValues(alpha: 0.5),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  progressColor ?? accentColor,
+            // Optional Progress Indicator
+            if (progress != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: AppColors.lightGray.withValues(alpha: 0.5),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    progressColor ?? accentColor,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-          ],
+              const SizedBox(height: 6),
+            ],
 
-          // Subtitle / Note
-          Text(
-            subtitle,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: AppColors.mediumGray,
+            // Subtitle / Note
+            Text(
+              subtitle,
+              style: GoogleFonts.inter(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: AppColors.mediumGray,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          ],
         ],
       ),
     );

@@ -525,11 +525,12 @@ class _CustomerDetailsPageState extends State<CustomerDetailsPage> {
               _customer!.connectionType == 'fiber' ? 'Fiber' : 'Wireless',
               Icons.settings_input_antenna,
             ),
-            _buildInfoRow(
-              'Monthly Bill Rate',
-              DateTimeUtils.formatCurrency(_customer!.monthlyBill),
-              Icons.receipt_long,
-            ),
+            if (isAdmin)
+              _buildInfoRow(
+                'Monthly Bill Rate',
+                DateTimeUtils.formatCurrency(_customer!.monthlyBill),
+                Icons.receipt_long,
+              ),
             _buildInfoRow('Contact Phone', _customer!.phone, Icons.phone),
             if (_customer!.userId != null && _customer!.userId!.isNotEmpty)
               _buildInfoRow('User ID', _customer!.userId!, Icons.account_circle_outlined),
@@ -1056,32 +1057,32 @@ class _CustomerDetailsPageState extends State<CustomerDetailsPage> {
                                 color: AppTheme.mediumGray,
                               ),
                             ),
-                            Text(
-                              'Setup Fee: ${DateTimeUtils.formatCurrency(inst.installationCost)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.darkGray,
-                              ),
-                            ),
-                            // Materials are billed on top of the setup fee, so
-                            // the fee alone is not what the customer owes.
-                            if (inst.materialRevenue > 0)
+                            if (isAdmin) ...[
                               Text(
-                                'Materials Billed: ${DateTimeUtils.formatCurrency(inst.materialRevenue)}',
+                                'Setup Fee: ${DateTimeUtils.formatCurrency(inst.installationCost)}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AppTheme.darkGray,
                                 ),
                               ),
-                            Text(
-                              'Total Billed: ${DateTimeUtils.formatCurrency(inst.money.amountBilled)}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.darkGray,
+                              // Materials are billed on top of the setup fee, so
+                              // the fee alone is not what the customer owes.
+                              if (inst.materialRevenue > 0)
+                                Text(
+                                  'Materials Billed: ${DateTimeUtils.formatCurrency(inst.materialRevenue)}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.darkGray,
+                                  ),
+                                ),
+                              Text(
+                                'Total Billed: ${DateTimeUtils.formatCurrency(inst.money.amountBilled)}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.darkGray,
+                                ),
                               ),
-                            ),
-                            if (isAdmin) ...[
                               if (inst.materialCost != null)
                                 Text(
                                   'Material Cost: ${DateTimeUtils.formatCurrency(inst.materialCost!)}',

@@ -98,9 +98,12 @@ class AdaptiveFormDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Text(title),
-      content: SizedBox(
-        width: desktopWidth,
-        child: SingleChildScrollView(child: content),
+      content: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: desktopWidth),
+        child: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(child: content),
+        ),
       ),
       actions: actions,
     );

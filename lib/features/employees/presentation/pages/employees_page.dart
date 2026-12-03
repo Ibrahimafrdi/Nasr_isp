@@ -407,9 +407,12 @@ class _EmployeesPageState extends State<EmployeesPage> {
 
             return AlertDialog(
               title: Text(dialogTitle),
-              content: SizedBox(
-                width: 450,
-                child: SingleChildScrollView(child: formFields),
+              content: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 450),
+                child: SizedBox(
+                  width: double.maxFinite,
+                  child: SingleChildScrollView(child: formFields),
+                ),
               ),
               actions: [
                 TextButton(
@@ -612,11 +615,23 @@ class _EmployeesPageState extends State<EmployeesPage> {
         return AlertDialog(
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [const Text('Employee Profile'), statusBadge],
+            children: [
+              const Expanded(
+                child: Text(
+                  'Employee Profile',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              statusBadge,
+            ],
           ),
-          content: SizedBox(
-            width: 480,
-            child: SingleChildScrollView(child: detailsContent),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SizedBox(
+              width: double.maxFinite,
+              child: SingleChildScrollView(child: detailsContent),
+            ),
           ),
           actions: [
             TextButton(

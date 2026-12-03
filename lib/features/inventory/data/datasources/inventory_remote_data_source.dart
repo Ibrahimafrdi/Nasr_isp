@@ -122,6 +122,14 @@ class InventoryRemoteDataSourceImpl implements InventoryRemoteDataSource {
       final updatedData = item.toFirestore();
       updatedData['id'] = existingDoc.id;
       updatedData['quantityInStock'] = newQty;
+      if (effectiveCost > 0) {
+        final oldCost = (existingData['unitCost'] as num?)?.toDouble() ?? 0.0;
+        final weightedCost = (currentQty <= 0)
+            ? effectiveCost
+            : ((currentQty * oldCost + item.quantityInStock * effectiveCost) /
+                (currentQty + item.quantityInStock));
+        updatedData['unitCost'] = weightedCost;
+      }
       updatedData.remove('createdAt');
       updatedData['updatedAt'] = FieldValue.serverTimestamp();
 
@@ -247,15 +255,28 @@ class InventoryRemoteDataSourceImpl implements InventoryRemoteDataSource {
         }
       }
 
-      transaction.set(movementDocRef, {
-        ...movement.toFirestore(),
-        'date': FieldValue.serverTimestamp(),
-      });
+      final movementData = movement.toFirestore();
+      movementData['date'] = FieldValue.serverTimestamp();
+      if (unitCost != null && unitCost > 0) {
+        movementData['unitCost'] = unitCost;
+      }
+      transaction.set(movementDocRef, movementData);
 
-      transaction.update(itemDocRef, {
+      final updateData = <String, dynamic>{
         'quantityInStock': updatedQty,
         'updatedAt': FieldValue.serverTimestamp(),
-      });
+      };
+      if (movement.type == StockMovementType.stockIn &&
+          unitCost != null &&
+          unitCost > 0) {
+        final oldCost = (itemData['unitCost'] as num?)?.toDouble() ?? 0.0;
+        final weightedCost = (currentQty <= 0)
+            ? unitCost
+            : ((currentQty * oldCost + movement.quantity * unitCost) /
+                (currentQty + movement.quantity));
+        updateData['unitCost'] = weightedCost;
+      }
+      transaction.update(itemDocRef, updateData);
     });
   }
 

@@ -521,6 +521,18 @@ class CustomersBloc extends Bloc<CustomersEvent, CustomersState> {
       result = result.where((c) => c.connectionType == connectionType).toList();
     }
 
+    if (status == CustomerStatus.expired ||
+        status == CustomerStatus.expiringSoon) {
+      final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+      result.sort((a, b) {
+        final aDue = a.effectiveDueDate ?? a.createdAt ?? epoch;
+        final bDue = b.effectiveDueDate ?? b.createdAt ?? epoch;
+        final cmp = bDue.compareTo(aDue);
+        if (cmp != 0) return cmp;
+        return (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch);
+      });
+    }
+
     return result;
   }
 }

@@ -482,7 +482,7 @@ class _NavTile extends StatelessWidget {
             hoverColor: active ? Colors.transparent : _kSbHover,
             onTap: onTap,
             child: Container(
-              height: 42,
+              height: 44,
               padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 0),
               child: Row(
                 mainAxisAlignment: wide

@@ -18,27 +18,35 @@ class ComplaintMetricCards extends StatelessWidget {
 
   Widget _card(String label, String value, {String? note, Color? color}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 10 : 20,
+        vertical: isMobile ? 10 : 18,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(isMobile ? 10 : 14),
         border: Border.all(color: _border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, color: _muted)),
-          const SizedBox(height: 8),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: isMobile ? 11 : 13, color: _muted),
+          ),
+          SizedBox(height: isMobile ? 4 : 8),
           Text(
             value,
             style: TextStyle(
-              fontSize: 28,
+              fontSize: isMobile ? 20 : 28,
               fontWeight: FontWeight.w700,
               color: color ?? _ink,
             ),
           ),
-          if (note != null) ...[
+          if (note != null && !isMobile) ...[
             const SizedBox(height: 4),
             Text(note, style: const TextStyle(fontSize: 12, color: _muted)),
           ],

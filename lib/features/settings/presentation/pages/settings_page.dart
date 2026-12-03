@@ -788,9 +788,11 @@ class _SettingsPageContentState extends State<SettingsPageContent>
 
             return AlertDialog(
               title: Text('Link Employee · ${user.name}'),
-              content: SizedBox(
-                width: 360,
-                child: DropdownButtonFormField<String?>(
+              content: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: SizedBox(
+                  width: double.maxFinite,
+                  child: DropdownButtonFormField<String?>(
                   value: _employees.any((e) => e.id == selectedEmployeeId)
                       ? selectedEmployeeId
                       : null,
@@ -818,6 +820,7 @@ class _SettingsPageContentState extends State<SettingsPageContent>
                   onChanged: isSaving
                       ? null
                       : (val) => setState(() => selectedEmployeeId = val),
+                  ),
                 ),
               ),
               actions: [
@@ -1068,9 +1071,15 @@ class _SettingsPageContentState extends State<SettingsPageContent>
 
             return AlertDialog(
               title: const Text('Add User Account'),
-              content: Form(
-                key: formKey,
-                child: SingleChildScrollView(child: formContent),
+              content: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: SizedBox(
+                  width: double.maxFinite,
+                  child: Form(
+                    key: formKey,
+                    child: SingleChildScrollView(child: formContent),
+                  ),
+                ),
               ),
               actions: [
                 TextButton(

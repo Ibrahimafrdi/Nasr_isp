@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nasr_isp/core/theme/app_colors.dart';
 import 'package:nasr_isp/core/theme/app_spacing.dart';
+import 'package:nasr_isp/shared/utils/responsive.dart';
 
 // ============================================================================
 // AppFilterContainer — Premium card wrapper for filter sections
@@ -520,6 +521,207 @@ class _AppClearFilterButtonState extends State<AppClearFilterButton> {
               ),
             )
           : const SizedBox.shrink(key: ValueKey('hidden')),
+    );
+  }
+}
+
+// ============================================================================
+// AppResponsiveFilterBar — Inline filter panel on desktop, search + "Filters"
+// button opening a bottom sheet on mobile/tablet (< 1024px).
+// ============================================================================
+
+class AppResponsiveFilterBar extends StatelessWidget {
+  final Widget searchField;
+  final Widget Function(BuildContext context, VoidCallback refresh)
+  filterBuilder;
+  final int activeFilterCount;
+  final VoidCallback? onReset;
+  final VoidCallback? onApply;
+  final String? title;
+  final IconData? titleIcon;
+  final Widget? desktopTrailing;
+
+  const AppResponsiveFilterBar({
+    super.key,
+    required this.searchField,
+    required this.filterBuilder,
+    this.activeFilterCount = 0,
+    this.onReset,
+    this.onApply,
+    this.title,
+    this.titleIcon,
+    this.desktopTrailing,
+  });
+
+  Future<void> _openFilterSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            void refresh() => setSheetState(() {});
+            final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom;
+
+            return Padding(
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+                      child: Row(
+                        children: [
+                          if (titleIcon != null) ...[
+                            Icon(
+                              titleIcon,
+                              size: 20,
+                              color: AppColors.primaryBlue,
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Text(
+                              title ?? 'Filters',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.charcoal,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close),
+                            constraints: const BoxConstraints(
+                              minWidth: 44,
+                              minHeight: 44,
+                            ),
+                            onPressed: () => Navigator.pop(ctx),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(20),
+                        child: filterBuilder(ctx, refresh),
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                        child: Row(
+                          children: [
+                            if (onReset != null) ...[
+                              Expanded(
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(0, 44),
+                                  ),
+                                  onPressed: () {
+                                    onReset!();
+                                    refresh();
+                                  },
+                                  child: const Text('Reset'),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                            ],
+                            Expanded(
+                              flex: 2,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                ),
+                                onPressed: () {
+                                  onApply?.call();
+                                  Navigator.pop(ctx);
+                                },
+                                child: const Text('Apply'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ResponsiveBuilder(
+      builder: (context, deviceType) {
+        if (deviceType == DeviceType.desktop) {
+          return AppFilterContainer(
+            title: title,
+            titleIcon: titleIcon,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: searchField),
+                    if (desktopTrailing != null) ...[
+                      const SizedBox(width: 12),
+                      desktopTrailing!,
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 14),
+                filterBuilder(context, () {}),
+              ],
+            ),
+          );
+        }
+
+        // Mobile & Tablet: search always visible + Filters button
+        return Row(
+          children: [
+            Expanded(child: searchField),
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(44, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                side: BorderSide(
+                  color: activeFilterCount > 0
+                      ? AppColors.primaryBlue
+                      : AppColors.lightGray,
+                ),
+                foregroundColor: activeFilterCount > 0
+                    ? AppColors.primaryBlue
+                    : AppColors.charcoal,
+              ),
+              onPressed: () => _openFilterSheet(context),
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: Text(
+                activeFilterCount > 0 ? 'Filters ($activeFilterCount)' : 'Filters',
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -52,9 +52,11 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
     Emitter<PackagesState> emit,
   ) async {
     try {
+      final currentFilter =
+          state is PackagesLoaded ? (state as PackagesLoaded).activeFilter : null;
       await addPackage(event.package);
       emit(const PackageActionSuccess(message: 'Package added successfully'));
-      add(const LoadPackages());
+      add(LoadPackages(filterByType: currentFilter));
     } catch (e) {
       emit(PackagesError(message: 'Failed to add package: $e'));
     }
@@ -67,9 +69,11 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
     Emitter<PackagesState> emit,
   ) async {
     try {
+      final currentFilter =
+          state is PackagesLoaded ? (state as PackagesLoaded).activeFilter : null;
       await updatePackage(event.package);
       emit(const PackageActionSuccess(message: 'Package updated successfully'));
-      add(const LoadPackages());
+      add(LoadPackages(filterByType: currentFilter));
     } catch (e) {
       emit(PackagesError(message: 'Failed to update package: $e'));
     }
@@ -82,9 +86,11 @@ class PackagesBloc extends Bloc<PackagesEvent, PackagesState> {
     Emitter<PackagesState> emit,
   ) async {
     try {
+      final currentFilter =
+          state is PackagesLoaded ? (state as PackagesLoaded).activeFilter : null;
       await deletePackage(event.id);
       emit(const PackageActionSuccess(message: 'Package deleted successfully'));
-      add(const LoadPackages());
+      add(LoadPackages(filterByType: currentFilter));
     } catch (e) {
       emit(PackagesError(message: 'Failed to delete package: $e'));
     }

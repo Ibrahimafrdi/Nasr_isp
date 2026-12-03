@@ -5,6 +5,7 @@ import 'package:nasr_isp/core/theme/app_colors.dart';
 import 'package:nasr_isp/core/theme/app_theme.dart';
 import 'package:nasr_isp/core/utils/utils.dart';
 import 'package:nasr_isp/features/customers/data/models/customer_model.dart';
+import 'package:nasr_isp/shared/utils/responsive.dart';
 import 'package:nasr_isp/shared/widgets/status_badge.dart';
 
 /// Desktop side-sheet panel that displays detailed info for a selected customer.
@@ -48,17 +49,26 @@ class CustomerDetailsSideSheet extends StatelessWidget {
     final due = customer.billingDueDate;
     final isDueForRenewal = customer.isDueForRenewalAt(now);
     final isExpired = customer.isExpiredAt(now);
+    final isMobile = Responsive.isMobile(context);
 
-    return Container(
-      width: 460,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(left: BorderSide(color: AppTheme.lightGray, width: 1)),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: isMobile ? double.infinity : 460,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: isMobile
+              ? null
+              : const Border(
+                  left: BorderSide(color: AppTheme.lightGray, width: 1),
+                ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           // Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -99,6 +109,7 @@ class CustomerDetailsSideSheet extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close, size: 18, color: AppTheme.mediumGray),
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                   onPressed: onClose,
                 ),
               ],
@@ -288,6 +299,7 @@ class CustomerDetailsSideSheet extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

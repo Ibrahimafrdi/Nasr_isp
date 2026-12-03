@@ -53,213 +53,240 @@ class PaymentFilterPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 10,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          // Search Input Field
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 260, maxWidth: 360),
-            child: SizedBox(
-              height: 42,
-              child: TextField(
-                controller: searchController,
-                onChanged: onSearchChanged,
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.navyDark,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Search customer name, ID, or month...',
-                  hintStyle: GoogleFonts.inter(
-                    fontSize: 13,
-                    color: AppColors.mediumGray,
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    size: 18,
-                    color: AppColors.darkGray,
-                  ),
-                  suffixIcon: searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, size: 16),
-                          color: AppColors.darkGray,
-                          onPressed: () {
-                            searchController.clear();
-                            onSearchChanged('');
-                          },
-                        )
-                      : null,
-                  filled: true,
-                  fillColor: const Color(0xFFF8FAFC),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.lightGray),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: AppColors.primaryBlue,
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 640;
 
-          // Status Filter Tabs
-          _StatusPillTab(
-            label: 'All',
-            isSelected: selectedStatus == null,
-            onTap: () => onStatusChanged(null),
-          ),
-          _StatusPillTab(
-            label: 'Paid',
-            dotColor: AppColors.successGreen,
-            isSelected: selectedStatus == 'paid',
-            onTap: () => onStatusChanged('paid'),
-          ),
-          _StatusPillTab(
-            label: 'Unpaid',
-            dotColor: AppColors.errorRed,
-            isSelected: selectedStatus == 'unpaid',
-            onTap: () => onStatusChanged('unpaid'),
-          ),
-          _StatusPillTab(
-            label: 'Partial',
-            dotColor: AppColors.warningOrange,
-            isSelected: selectedStatus == 'partial',
-            onTap: () => onStatusChanged('partial'),
-          ),
-
-          // Divider between status and filters
-          Container(width: 1, height: 26, color: AppColors.lightGray),
-
-          // Payment Method Selector Dropdown (Optional / Additional UX)
-          if (onMethodChanged != null)
-            Container(
-              height: 42,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: selectedMethod != null
-                    ? AppColors.primaryBlue.withValues(alpha: 0.08)
-                    : const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: selectedMethod != null
-                      ? AppColors.primaryBlue
-                      : AppColors.lightGray,
-                ),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String?>(
-                  value: selectedMethod,
-                  hint: Text(
-                    'All Methods',
-                    style: GoogleFonts.inter(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.charcoal,
-                    ),
-                  ),
-                  icon: const Icon(
-                    Icons.arrow_drop_down_rounded,
-                    color: AppColors.darkGray,
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: null,
-                      child: Text('All Methods'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'cash',
-                      child: Text('Cash'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'bankTransfer',
-                      child: Text('Bank Transfer'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'easypaisa',
-                      child: Text('EasyPaisa'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'jazzcash',
-                      child: Text('JazzCash'),
-                    ),
-                  ],
-                  onChanged: onMethodChanged,
-                ),
-              ),
-            ),
-
-          // Date Range Picker Button
-          OutlinedButton.icon(
-            onPressed: onPickDateRange,
-            icon: Icon(
-              Icons.date_range_rounded,
-              size: 16,
-              color: hasDateRange ? AppColors.primaryBlue : AppColors.darkGray,
-            ),
-            label: Text(
-              hasDateRange && dateRangeLabel != null
-                  ? dateRangeLabel!
-                  : 'Filter by Date Range',
+          final searchField = SizedBox(
+            height: 42,
+            child: TextField(
+              controller: searchController,
+              onChanged: onSearchChanged,
               style: GoogleFonts.inter(
                 fontSize: 13,
-                fontWeight: hasDateRange ? FontWeight.w600 : FontWeight.w500,
-                color: hasDateRange ? AppColors.primaryBlue : AppColors.charcoal,
+                fontWeight: FontWeight.w500,
+                color: AppColors.navyDark,
               ),
-            ),
-            style: OutlinedButton.styleFrom(
-              backgroundColor: hasDateRange
-                  ? AppColors.primaryBlue.withValues(alpha: 0.06)
-                  : Colors.white,
-              side: BorderSide(
-                color: hasDateRange ? AppColors.primaryBlue : AppColors.lightGray,
-              ),
-              minimumSize: const Size(0, 42),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
-
-          // Clear Date Range Icon
-          if (hasDateRange && onClearDateRange != null)
-            IconButton(
-              tooltip: 'Clear date filter',
-              icon: const Icon(Icons.close_rounded, size: 18),
-              color: AppColors.darkGray,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              splashRadius: 18,
-              onPressed: onClearDateRange,
-            ),
-
-          // Clear All Filters
-          if (activeFilterCount > 0 && onClearFilters != null)
-            TextButton.icon(
-              onPressed: onClearFilters,
-              icon: const Icon(Icons.filter_alt_off_rounded, size: 16),
-              label: Text(
-                'Reset Filters ($activeFilterCount)',
-                style: GoogleFonts.inter(
+              decoration: InputDecoration(
+                hintText: 'Search customer name, ID, or month...',
+                hintStyle: GoogleFonts.inter(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  color: AppColors.mediumGray,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: 18,
+                  color: AppColors.darkGray,
+                ),
+                suffixIcon: searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear_rounded, size: 16),
+                        color: AppColors.darkGray,
+                        onPressed: () {
+                          searchController.clear();
+                          onSearchChanged('');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(color: AppColors.lightGray),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: AppColors.primaryBlue,
+                    width: 1.5,
+                  ),
                 ),
               ),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.errorRed,
-                minimumSize: const Size(0, 42),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-              ),
             ),
-        ],
+          );
+
+          final statusPills = Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _StatusPillTab(
+                label: 'All',
+                isSelected: selectedStatus == null,
+                onTap: () => onStatusChanged(null),
+              ),
+              _StatusPillTab(
+                label: 'Paid',
+                dotColor: AppColors.successGreen,
+                isSelected: selectedStatus == 'paid',
+                onTap: () => onStatusChanged('paid'),
+              ),
+              _StatusPillTab(
+                label: 'Unpaid',
+                dotColor: AppColors.errorRed,
+                isSelected: selectedStatus == 'unpaid',
+                onTap: () => onStatusChanged('unpaid'),
+              ),
+              _StatusPillTab(
+                label: 'Partial',
+                dotColor: AppColors.warningOrange,
+                isSelected: selectedStatus == 'partial',
+                onTap: () => onStatusChanged('partial'),
+              ),
+            ],
+          );
+
+          final methodDropdown = onMethodChanged != null
+              ? Container(
+                  height: 42,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: selectedMethod != null
+                        ? AppColors.primaryBlue.withValues(alpha: 0.08)
+                        : const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: selectedMethod != null
+                          ? AppColors.primaryBlue
+                          : AppColors.lightGray,
+                    ),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String?>(
+                      value: selectedMethod,
+                      hint: Text(
+                        'All Methods',
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.charcoal,
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.arrow_drop_down_rounded,
+                        color: AppColors.darkGray,
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: null, child: Text('All Methods')),
+                        DropdownMenuItem(value: 'cash', child: Text('Cash')),
+                        DropdownMenuItem(value: 'bankTransfer', child: Text('Bank Transfer')),
+                        DropdownMenuItem(value: 'easypaisa', child: Text('EasyPaisa')),
+                        DropdownMenuItem(value: 'jazzcash', child: Text('JazzCash')),
+                      ],
+                      onChanged: onMethodChanged,
+                    ),
+                  ),
+                )
+              : null;
+
+          final dateButton = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton.icon(
+                onPressed: onPickDateRange,
+                icon: Icon(
+                  Icons.date_range_rounded,
+                  size: 16,
+                  color: hasDateRange ? AppColors.primaryBlue : AppColors.darkGray,
+                ),
+                label: Text(
+                  hasDateRange && dateRangeLabel != null
+                      ? dateRangeLabel!
+                      : 'Date Range',
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: hasDateRange ? FontWeight.w600 : FontWeight.w500,
+                    color: hasDateRange ? AppColors.primaryBlue : AppColors.charcoal,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: hasDateRange
+                      ? AppColors.primaryBlue.withValues(alpha: 0.06)
+                      : Colors.white,
+                  side: BorderSide(
+                    color: hasDateRange ? AppColors.primaryBlue : AppColors.lightGray,
+                  ),
+                  minimumSize: const Size(0, 42),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              if (hasDateRange && onClearDateRange != null)
+                IconButton(
+                  tooltip: 'Clear date filter',
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  color: AppColors.darkGray,
+                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                  splashRadius: 18,
+                  onPressed: onClearDateRange,
+                ),
+            ],
+          );
+
+          final clearBtn = (activeFilterCount > 0 && onClearFilters != null)
+              ? TextButton.icon(
+                  onPressed: onClearFilters,
+                  icon: const Icon(Icons.filter_alt_off_rounded, size: 16),
+                  label: Text(
+                    'Reset ($activeFilterCount)',
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.errorRed,
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                )
+              : null;
+
+          if (isNarrow) {
+            // Mobile: search full-width on top, pills + controls wrap below
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                searchField,
+                const SizedBox(height: 10),
+                statusPills,
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ?methodDropdown,
+                    dateButton,
+                    ?clearBtn,
+                  ],
+                ),
+              ],
+            );
+          }
+
+          // Desktop: everything in one Wrap row
+          return Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 220, maxWidth: 360),
+                child: searchField,
+              ),
+              statusPills,
+              Container(width: 1, height: 26, color: AppColors.lightGray),
+              ?methodDropdown,
+              dateButton,
+              ?clearBtn,
+            ],
+          );
+        },
       ),
     );
   }

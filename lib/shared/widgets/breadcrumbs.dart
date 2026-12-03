@@ -13,28 +13,25 @@ class Breadcrumbs extends StatelessWidget {
   Widget build(BuildContext context) {
     final (labels, targetRoutes) = _buildFromCurrentLocation(context);
 
-    return Row(
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      runSpacing: 4,
       children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 4,
-          children: [
-            for (int index = 0; index < labels.length; index++) ...[
-              _buildCrumb(
-                context,
-                labels[index],
-                index == labels.length - 1,
-                (targetRoutes.isNotEmpty &&
-                        index < targetRoutes.length &&
-                        targetRoutes[index].isNotEmpty
-                    ? () => context.go(targetRoutes[index])
-                    : null),
-              ),
-              if (index != labels.length - 1)
-                const Icon(Icons.chevron_right, size: 18, color: Colors.grey),
-            ],
-          ],
-        ),
+        for (int index = 0; index < labels.length; index++) ...[
+          _buildCrumb(
+            context,
+            labels[index],
+            index == labels.length - 1,
+            (targetRoutes.isNotEmpty &&
+                    index < targetRoutes.length &&
+                    targetRoutes[index].isNotEmpty
+                ? () => context.go(targetRoutes[index])
+                : null),
+          ),
+          if (index != labels.length - 1)
+            const Icon(Icons.chevron_right, size: 18, color: Colors.grey),
+        ],
       ],
     );
   }
@@ -47,6 +44,8 @@ class Breadcrumbs extends StatelessWidget {
   ) {
     final text = Text(
       label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: (isLast ? AppFonts.labelLarge : AppFonts.bodySmall).copyWith(
         color: isLast ? AppColors.primary : Colors.grey[700],
         fontWeight: isLast ? AppFonts.semiBold : AppFonts.medium,
