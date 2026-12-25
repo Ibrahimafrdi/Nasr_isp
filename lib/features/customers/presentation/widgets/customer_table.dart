@@ -495,15 +495,16 @@ class _CustomerRow extends StatelessWidget {
                       ),
                     ),
                   const SizedBox(width: 4),
-                  IconButton(
-                    tooltip: 'Edit',
-                    onPressed: () => onEdit(c),
-                    icon: const Icon(
-                      Icons.edit_outlined,
-                      size: 20,
-                      color: _kMuted,
+                  if (isAdmin)
+                    IconButton(
+                      tooltip: 'Edit',
+                      onPressed: () => onEdit(c),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: _kMuted,
+                      ),
                     ),
-                  ),
                   _moreMenu(c),
                 ],
               ),
@@ -536,14 +537,17 @@ class _CustomerRow extends StatelessWidget {
       },
       itemBuilder: (context) => [
         _menuItem('view', Icons.visibility_outlined, 'View details'),
-        _menuItem('edit', Icons.edit_outlined, 'Edit'),
-        _menuItem(
-          'toggle',
-          c.isActive ? Icons.pause_circle_outline : Icons.play_circle_outline,
-          c.isActive ? 'Deactivate' : 'Reactivate',
-        ),
-        const PopupMenuDivider(),
-        _menuItem('delete', Icons.delete_outline, 'Delete', danger: true),
+        if (isAdmin) _menuItem('edit', Icons.edit_outlined, 'Edit'),
+        if (isAdmin || !c.isActive)
+          _menuItem(
+            'toggle',
+            c.isActive ? Icons.pause_circle_outline : Icons.play_circle_outline,
+            c.isActive ? 'Deactivate' : 'Reactivate',
+          ),
+        if (isAdmin) ...[
+          const PopupMenuDivider(),
+          _menuItem('delete', Icons.delete_outline, 'Delete', danger: true),
+        ],
       ],
     );
   }
@@ -846,14 +850,17 @@ class _CustomerCard extends StatelessWidget {
       },
       itemBuilder: (context) => [
         _cardMenuItem('view', Icons.visibility_outlined, 'View details'),
-        _cardMenuItem('edit', Icons.edit_outlined, 'Edit'),
-        _cardMenuItem(
-          'toggle',
-          c.isActive ? Icons.pause_circle_outline : Icons.play_circle_outline,
-          c.isActive ? 'Deactivate' : 'Reactivate',
-        ),
-        const PopupMenuDivider(),
-        _cardMenuItem('delete', Icons.delete_outline, 'Delete', danger: true),
+        if (isAdmin) _cardMenuItem('edit', Icons.edit_outlined, 'Edit'),
+        if (isAdmin || !c.isActive)
+          _cardMenuItem(
+            'toggle',
+            c.isActive ? Icons.pause_circle_outline : Icons.play_circle_outline,
+            c.isActive ? 'Deactivate' : 'Reactivate',
+          ),
+        if (isAdmin) ...[
+          const PopupMenuDivider(),
+          _cardMenuItem('delete', Icons.delete_outline, 'Delete', danger: true),
+        ],
       ],
     );
   }

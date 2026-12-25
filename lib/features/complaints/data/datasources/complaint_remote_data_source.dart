@@ -14,7 +14,10 @@ abstract class ComplaintRemoteDataSource {
     bool mineOnly = false,
     String? searchQuery,
   });
-  Future<List<ComplaintModel>> getComplaintsByCustomer(String customerId);
+  Future<List<ComplaintModel>> getComplaintsByCustomer(
+    String customerId, {
+    String? assignedEmployeeId,
+  });
   Future<void> updateComplaint(ComplaintModel complaint);
   Future<void> deleteComplaint(String id);
 }
@@ -108,11 +111,14 @@ class ComplaintRemoteDataSourceImpl implements ComplaintRemoteDataSource {
 
   @override
   Future<List<ComplaintModel>> getComplaintsByCustomer(
-    String customerId,
-  ) async {
-    final snapshot = await _col
-        .where('customerId', isEqualTo: customerId)
-        .get();
+    String customerId, {
+    String? assignedEmployeeId,
+  }) async {
+    Query query = _col.where('customerId', isEqualTo: customerId);
+    if (assignedEmployeeId != null && assignedEmployeeId.isNotEmpty) {
+      query = query.where('assignedEmployeeId', isEqualTo: assignedEmployeeId);
+    }
+    final snapshot = await query.get();
 
     final list = snapshot.docs
         .map((doc) => ComplaintModel.fromFirestore(doc))

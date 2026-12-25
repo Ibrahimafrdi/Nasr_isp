@@ -59,8 +59,13 @@ class ComplaintRepositoryImpl implements ComplaintRepository {
 
   @override
   Future<List<ComplaintEntity>> getComplaintsByCustomer(
-      String customerId) async {
-    return await remoteDataSource.getComplaintsByCustomer(customerId);
+    String customerId, {
+    String? assignedEmployeeId,
+  }) async {
+    return await remoteDataSource.getComplaintsByCustomer(
+      customerId,
+      assignedEmployeeId: assignedEmployeeId,
+    );
   }
 
   @override

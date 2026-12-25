@@ -6,8 +6,14 @@ class GetComplaintsByCustomer {
 
   GetComplaintsByCustomer(this.repository);
 
-  Future<List<ComplaintEntity>> call(String customerId) async {
-    return repository.getComplaintsByCustomer(customerId);
+  Future<List<ComplaintEntity>> call(
+    String customerId, {
+    String? assignedEmployeeId,
+  }) async {
+    return repository.getComplaintsByCustomer(
+      customerId,
+      assignedEmployeeId: assignedEmployeeId,
+    );
   }
 }
 

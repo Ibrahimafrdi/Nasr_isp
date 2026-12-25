@@ -155,6 +155,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         return;
       }
 
+      if (!user.isActive) {
+        await _authRepository.logout();
+        emit(
+          const AuthUnauthenticated(
+            message: 'Your account has been deactivated.',
+          ),
+        );
+        return;
+      }
+
       if (_isSessionExpired()) {
         await _authRepository.logout();
         emit(

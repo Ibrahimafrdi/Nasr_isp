@@ -37,7 +37,6 @@ import 'package:nasr_isp/features/packages/domain/usecases/get_packages.dart';
 import 'package:nasr_isp/features/packages/domain/usecases/update_package.dart';
 import 'package:nasr_isp/features/packages/domain/usecases/delete_package.dart';
 import 'package:nasr_isp/features/packages/presentation/bloc/packages_bloc.dart';
-import 'package:nasr_isp/features/packages/presentation/bloc/packages_event.dart';
 
 import 'package:nasr_isp/features/payments/data/datasources/payment_remote_data_source.dart';
 import 'package:nasr_isp/features/payments/data/repositories/payment_repository_impl.dart';
@@ -232,7 +231,7 @@ void setupServiceLocator() {
       addPackage: getIt(),
       updatePackage: getIt(),
       deletePackage: getIt(),
-    )..add(const LoadPackagesEvent()),
+    ),
   );
 
   getIt.registerSingleton<PaymentsBloc>(

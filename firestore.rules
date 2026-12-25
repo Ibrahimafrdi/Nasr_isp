@@ -35,12 +35,12 @@ service cloud.firestore {
         && request.resource.data.role in ['admin', 'employee']
         && request.resource.data.isActive is bool;
 
-      // Admins may change anything. A user editing their own doc may not
-      // touch role/isActive on themselves.
+      // Admins may change anything. Active users editing their own doc may not
+      // touch role, isActive, or employeeId.
       allow update: if isAdmin()
-        || (isSignedIn() && request.auth.uid == userId
-            && request.resource.data.role == resource.data.role
-            && request.resource.data.isActive == resource.data.isActive);
+        || (isActiveUser() && request.auth.uid == userId
+            && !request.resource.data.diff(resource.data)
+                 .affectedKeys().hasAny(['role', 'isActive', 'employeeId']));
 
       allow delete: if isAdmin();
     }
@@ -55,34 +55,33 @@ service cloud.firestore {
 
     // Public, non-sensitive mirror (name + status only — no salary, phone,
     // email or address) kept in sync by the app whenever an employee is
-    // added or edited. Readable by any signed-in user.
+    // added or edited. Readable by any active user.
     match /employee_directory/{employeeId} {
-      allow read: if isSignedIn();
+      allow read: if isActiveUser();
       allow write: if isAdmin();
     }
 
     // Payroll mirror: base salary per employee.
     // Admin: full access.
     // Employee: may read their own payroll doc (matched by employeeId stored
-    // on their users/{uid} doc).
+    // on their users/{uid} doc) when active.
     match /employee_payroll/{employeeId} {
       allow read: if isAdmin()
-        || (isSignedIn()
+        || (isActiveUser()
             && currentUserDoc().get('employeeId', null) == employeeId);
       allow write: if isAdmin();
     }
 
     // Per-installation earning records.
-    // Admin: full read access.
-    // Employee: may read earnings where employeeId matches their own.
-    // Writes come from the app's installation datasource (active user).
+    // Admin: full read and create/update access.
+    // Employee: may read earnings where employeeId matches their own when active.
     // No client deletes allowed.
     match /employee_earnings/{earningId} {
       allow read: if isAdmin()
         || (isActiveUser()
             && resource.data.employeeId
                == currentUserDoc().get('employeeId', null));
-      allow create, update: if isActiveUser();
+      allow create, update: if isAdmin();
       allow delete: if false;
     }
 
@@ -94,7 +93,17 @@ service cloud.firestore {
     }
 
     match /installations/{installationId} {
-      allow read, create, update: if isActiveUser();
+      allow read: if isActiveUser();
+      allow create: if isAdmin()
+        || (isActiveUser()
+            && currentUserDoc().get('employeeId', null) != null
+            && request.resource.data.assignedEmployeeId
+                 == currentUserDoc().get('employeeId', null));
+      allow update: if isAdmin()
+        || (isActiveUser()
+            && currentUserDoc().get('employeeId', null) != null
+            && resource.data.assignedEmployeeId
+                 == currentUserDoc().get('employeeId', null));
       allow delete: if isAdmin();
     }
 
@@ -105,11 +114,42 @@ service cloud.firestore {
 
     match /payments/{paymentId} {
       allow read, create: if isActiveUser();
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isActiveUser()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly([
+                   'amount',
+                   'status',
+                   'paidAmount',
+                   'paymentDate',
+                   'completedDate',
+                   'method',
+                   'paymentMethod',
+                   'notes',
+                   'periodEnd',
+                   'updatedAt',
+                 ])
+            && request.resource.data.amount is number
+            && request.resource.data.amount >= resource.data.amount
+            && request.resource.data.paidAmount is number
+            && request.resource.data.paidAmount >= resource.data.paidAmount
+            && request.resource.data.get('packageCostAtBilling', null)
+                 == resource.data.get('packageCostAtBilling', null)
+            && request.resource.data.get('billingMonth', null)
+                 == resource.data.get('billingMonth', null));
+      allow delete: if isAdmin();
     }
 
     match /inventory/{itemId} {
-      allow read, update: if isActiveUser();
+      allow read: if isActiveUser();
+      allow update: if isAdmin()
+        || (isActiveUser()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['quantityInStock', 'updatedAt'])
+            && request.resource.data.quantityInStock is int
+            && request.resource.data.quantityInStock >= 0
+            && request.resource.data.quantityInStock
+                 <= resource.data.quantityInStock);
       allow create, delete: if isAdmin();
 
       match /movements/{movementId} {
@@ -140,11 +180,11 @@ service cloud.firestore {
     }
 
     match /app_settings/{docId} {
-      allow read: if isSignedIn();
+      allow read: if isActiveUser();
       // Auto-created with defaults on first read if missing (see
       // SettingsRemoteDataSource.getSettings) — allow that one-time create
-      // for any signed-in user; further edits require admin.
-      allow create: if isSignedIn();
+      // for any active user; further edits require admin.
+      allow create: if isActiveUser();
       allow update, delete: if isAdmin();
     }
 

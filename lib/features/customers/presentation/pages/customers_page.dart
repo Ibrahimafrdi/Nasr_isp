@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
 import 'package:nasr_isp/core/theme/app_theme.dart';
+import 'package:nasr_isp/core/utils/auth_helpers.dart';
 import 'package:nasr_isp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:nasr_isp/core/utils/whatsapp_launcher.dart';
 import 'package:nasr_isp/features/customers/data/models/customer_model.dart';
@@ -469,16 +470,27 @@ class _CustomersPageState extends State<CustomersPage> {
   }
 
   void _renew(CustomerModel customer) {
+    final authState = context.read<AuthBloc>().state;
+    final isAdmin =
+        authState is AuthAuthenticated && AuthHelpers.isAdmin(authState.user);
     showRenewSubscriptionDialog(
       context,
       customer: customer,
       packageName: _getPackageName(customer.packageId),
+      isAdmin: isAdmin,
     );
   }
 
   Future<void> _toggleStatus(CustomerModel customer) async {
+    final authState = context.read<AuthBloc>().state;
+    final isAdmin =
+        authState is AuthAuthenticated && AuthHelpers.isAdmin(authState.user);
     final bloc = context.read<CustomersBloc>();
-    final changed = await showCustomerStatusDialog(context, customer: customer);
+    final changed = await showCustomerStatusDialog(
+      context,
+      customer: customer,
+      isAdmin: isAdmin,
+    );
     if (!changed || !mounted) return;
     await bloc.stream.firstWhere(
       (s) => s is CustomersLoaded || s is CustomersError,

@@ -235,65 +235,67 @@ class CustomerDetailsSideSheet extends StatelessWidget {
                   const SizedBox(height: 10),
                 ],
 
-                // Quick Actions
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.edit_outlined, size: 15),
-                        label: const Text('Edit', style: TextStyle(fontSize: 13)),
-                        onPressed: () {
-                          // The sheet now opens as an overlay, so close it
-                          // before leaving the page.
-                          onClose();
-                          context.go(
-                            '${RoutePaths.customers}/${customer.id}/edit',
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.orange,
-                          side: const BorderSide(color: Colors.orange),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                // Quick Actions (admin only for Edit / Delete / Deactivate)
+                if (isAdmin) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.edit_outlined, size: 15),
+                          label: const Text('Edit', style: TextStyle(fontSize: 13)),
+                          onPressed: () {
+                            // The sheet now opens as an overlay, so close it
+                            // before leaving the page.
+                            onClose();
+                            context.go(
+                              '${RoutePaths.customers}/${customer.id}/edit',
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.orange,
+                            side: const BorderSide(color: Colors.orange),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.delete_outline, size: 15),
+                          label: const Text('Delete', style: TextStyle(fontSize: 13)),
+                          onPressed: () => onDelete(customer),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppTheme.errorColor,
+                            side: BorderSide(color: AppTheme.errorColor),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Deactivating is reversible and keeps the record, so it sits
+                  // below Delete rather than beside it — the two are easy to
+                  // confuse and only one of them is recoverable.
+                  if (customer.isActive) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
                       child: OutlinedButton.icon(
-                        icon: const Icon(Icons.delete_outline, size: 15),
-                        label: const Text('Delete', style: TextStyle(fontSize: 13)),
-                        onPressed: () => onDelete(customer),
+                        icon: const Icon(Icons.pause_circle_outline, size: 15),
+                        label: const Text(
+                          'Deactivate',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                        onPressed: () => onToggleStatus(customer),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.errorColor,
-                          side: BorderSide(color: AppTheme.errorColor),
+                          foregroundColor: AppTheme.mediumGray,
+                          side: const BorderSide(color: AppTheme.mediumGray),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                         ),
                       ),
                     ),
                   ],
-                ),
-
-                // Deactivating is reversible and keeps the record, so it sits
-                // below Delete rather than beside it — the two are easy to
-                // confuse and only one of them is recoverable.
-                if (customer.isActive) ...[
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.pause_circle_outline, size: 15),
-                      label: const Text(
-                        'Deactivate',
-                        style: TextStyle(fontSize: 13),
-                      ),
-                      onPressed: () => onToggleStatus(customer),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.mediumGray,
-                        side: const BorderSide(color: AppTheme.mediumGray),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                    ),
-                  ),
                 ],
               ],
             ),

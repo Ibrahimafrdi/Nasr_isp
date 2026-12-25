@@ -84,6 +84,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
                       final id = state.pathParameters['id']!;
                       return AddCustomerPage(customerId: id);
                     },
+                    redirect: _adminOnlyRedirect,
                   ),
                 ],
               ),
@@ -176,6 +177,9 @@ String? _adminOnlyRedirect(BuildContext context, GoRouterState state) {
   final authBloc = context.read<AuthBloc>();
   if (authBloc.state is AuthAuthenticated) {
     final user = (authBloc.state as AuthAuthenticated).user;
+    if (!user.isActive) {
+      return RoutePaths.login;
+    }
     if (!AuthHelpers.canAccessAdminRoutes(user)) {
       return RoutePaths.dashboard;
     }
@@ -210,7 +214,8 @@ String? _goRouterRedirect(BuildContext context, GoRouterState state) {
     return null;
   }
 
-  final isAuthenticated = authState is AuthAuthenticated;
+  final isAuthenticated =
+      authState is AuthAuthenticated && authState.user.isActive;
 
   // If not authenticated and not on login page, redirect to login
   if (!isAuthenticated && !isLogin) {

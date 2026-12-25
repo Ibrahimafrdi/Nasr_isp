@@ -21,6 +21,7 @@ import 'package:nasr_isp/shared/widgets/shared_widgets.dart';
 Future<bool> showCustomerStatusDialog(
   BuildContext context, {
   required CustomerModel customer,
+  bool isAdmin = false,
   DateTime Function() clock = DateTime.now,
 }) async {
   // Resolved before any await: the dialog route does not own CustomersBloc,
@@ -54,6 +55,7 @@ Future<bool> showCustomerStatusDialog(
     builder: (ctx) => _ReactivateCustomerDialog(
       customer: customer,
       customersBloc: bloc,
+      isAdmin: isAdmin,
       clock: clock,
     ),
   );
@@ -122,11 +124,13 @@ StatusChangeReport describeStatusChange(CustomerStatusOutcome outcome) {
 class _ReactivateCustomerDialog extends StatefulWidget {
   final CustomerModel customer;
   final CustomersBloc customersBloc;
+  final bool isAdmin;
   final DateTime Function() clock;
 
   const _ReactivateCustomerDialog({
     required this.customer,
     required this.customersBloc,
+    required this.isAdmin,
     required this.clock,
   });
 
@@ -217,11 +221,15 @@ class _ReactivateCustomerDialogState extends State<_ReactivateCustomerDialog> {
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        'Expiry moves to ${DateTimeUtils.formatDate(freshDue)}. '
-                        'The time spent inactive is written off, and '
-                        '${DateTimeUtils.formatCurrency(widget.customer.monthlyBill)} '
-                        'is billed now for the resumed month — the customer '
-                        'returns owing it.',
+                        widget.isAdmin
+                            ? 'Expiry moves to ${DateTimeUtils.formatDate(freshDue)}. '
+                                'The time spent inactive is written off, and '
+                                '${DateTimeUtils.formatCurrency(widget.customer.monthlyBill)} '
+                                'is billed now for the resumed month — the customer '
+                                'returns owing it.'
+                            : 'Expiry moves to ${DateTimeUtils.formatDate(freshDue)}. '
+                                'The time spent inactive is written off, and the '
+                                'resumed month is billed now — the customer returns owing it.',
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppTheme.mediumGray,

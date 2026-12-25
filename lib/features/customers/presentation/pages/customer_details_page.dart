@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
 import 'package:nasr_isp/core/finance/index.dart';
 import 'package:nasr_isp/core/theme/app_theme.dart';
+import 'package:nasr_isp/core/utils/auth_helpers.dart';
 import 'package:nasr_isp/core/utils/utils.dart';
 import 'package:nasr_isp/core/theme/app_colors.dart';
 import 'package:nasr_isp/features/auth/presentation/bloc/auth_bloc.dart';
@@ -46,9 +47,17 @@ class _CustomerDetailsPageState extends State<CustomerDetailsPage> {
     context.read<InstallationBloc>().add(
       LoadCustomerInstallationsEvent(widget.customerId),
     );
-    // Load complaints for this subscriber
+    // Load complaints for this subscriber (non-admins filter by own UID to satisfy Firestore rules)
+    final authState = context.read<AuthBloc>().state;
+    final assignedEmployeeId =
+        (authState is AuthAuthenticated && !AuthHelpers.isAdmin(authState.user))
+            ? authState.user.id
+            : null;
     context.read<ComplaintBloc>().add(
-      LoadCustomerComplaintsEvent(widget.customerId),
+      LoadCustomerComplaintsEvent(
+        widget.customerId,
+        assignedEmployeeId: assignedEmployeeId,
+      ),
     );
   }
 
@@ -62,8 +71,15 @@ class _CustomerDetailsPageState extends State<CustomerDetailsPage> {
     final customer = _customer;
     if (customer == null) return;
 
+    final authState = context.read<AuthBloc>().state;
+    final isAdmin =
+        authState is AuthAuthenticated && AuthHelpers.isAdmin(authState.user);
     final bloc = context.read<CustomersBloc>();
-    final changed = await showCustomerStatusDialog(context, customer: customer);
+    final changed = await showCustomerStatusDialog(
+      context,
+      customer: customer,
+      isAdmin: isAdmin,
+    );
     if (!changed || !mounted) return;
 
     await bloc.stream.firstWhere(

@@ -12,7 +12,10 @@ abstract class ComplaintRepository {
     bool mineOnly = false,
     String? searchQuery,
   });
-  Future<List<ComplaintEntity>> getComplaintsByCustomer(String customerId);
+  Future<List<ComplaintEntity>> getComplaintsByCustomer(
+    String customerId, {
+    String? assignedEmployeeId,
+  });
   Future<void> updateComplaint(ComplaintEntity complaint);
   Future<void> deleteComplaint(String id);
 }

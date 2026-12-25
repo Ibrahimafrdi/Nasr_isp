@@ -21,6 +21,7 @@ Future<void> showRenewSubscriptionDialog(
   BuildContext context, {
   required CustomerModel customer,
   required String packageName,
+  bool isAdmin = false,
   DateTime Function() clock = DateTime.now,
 }) {
   final isMobileDialog = Responsive.isMobile(context);
@@ -43,6 +44,7 @@ Future<void> showRenewSubscriptionDialog(
       packages: packages,
       // The parent's context owns CustomersBloc; the dialog route does not.
       customersBloc: context.read<CustomersBloc>(),
+      isAdmin: isAdmin,
       clock: clock,
       isMobileDialog: isMobileDialog,
     ),
@@ -54,6 +56,7 @@ class _RenewSubscriptionDialog extends StatefulWidget {
   final String packageName;
   final List<PackageEntity> packages;
   final CustomersBloc customersBloc;
+  final bool isAdmin;
   final DateTime Function() clock;
   final bool isMobileDialog;
 
@@ -62,6 +65,7 @@ class _RenewSubscriptionDialog extends StatefulWidget {
     required this.packageName,
     required this.packages,
     required this.customersBloc,
+    required this.isAdmin,
     required this.clock,
     required this.isMobileDialog,
   });
@@ -90,7 +94,9 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
     _selectedPackageId = widget.customer.packageId;
     _effectiveMonthlyBill = widget.customer.monthlyBill;
     _amountController = TextEditingController(
-      text: widget.customer.monthlyBill.toStringAsFixed(0),
+      text: widget.isAdmin
+          ? widget.customer.monthlyBill.toStringAsFixed(0)
+          : '',
     );
     _availablePackages = _filterPackages();
   }
@@ -140,7 +146,9 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
       _effectiveMonthlyBill = newId == widget.customer.packageId
           ? widget.customer.monthlyBill
           : picked!.price;
-      _amountController.text = _effectiveMonthlyBill.toStringAsFixed(0);
+      if (widget.isAdmin) {
+        _amountController.text = _effectiveMonthlyBill.toStringAsFixed(0);
+      }
     });
   }
 
@@ -204,7 +212,9 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
 
     final until = DateTimeUtils.formatDate(outcome.renewedUntil ?? _newExpiry);
     final String message;
-    if (outcome.isPaidInFull) {
+    if (!widget.isAdmin) {
+      message = '${widget.customer.name} renewed through $until.';
+    } else if (outcome.isPaidInFull) {
       if (_enteredAmount > _effectiveMonthlyBill) {
         message = '${widget.customer.name} renewed through $until '
             'with ${DateTimeUtils.formatCurrency(_enteredAmount)} collected.';
@@ -331,7 +341,9 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
                   (pkg) => DropdownMenuItem<String>(
                     value: pkg.id,
                     child: Text(
-                      '${pkg.name} (${DateTimeUtils.formatCurrency(pkg.price)})',
+                      widget.isAdmin
+                          ? '${pkg.name} (${DateTimeUtils.formatCurrency(pkg.price)})'
+                          : pkg.name,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -346,7 +358,9 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
           controller: _amountController,
           decoration: InputDecoration(
             labelText: 'Amount Received (PKR)',
-            hintText: 'Standard bill: ${DateTimeUtils.formatCurrency(bill)}',
+            hintText: widget.isAdmin
+                ? 'Standard bill: ${DateTimeUtils.formatCurrency(bill)}'
+                : 'Enter amount collected',
             prefixText: 'PKR ',
           ),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -413,11 +427,11 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
         const SizedBox(height: 16),
 
         _newExpiryPreview(),
-        if (shortfall > 0) ...[
+        if (widget.isAdmin && shortfall > 0) ...[
           const SizedBox(height: 10),
           _shortfallNotice(shortfall),
         ],
-        if (extra > 0) ...[
+        if (widget.isAdmin && extra > 0) ...[
           const SizedBox(height: 10),
           _extraNotice(extra),
           const SizedBox(height: 8),
@@ -458,12 +472,13 @@ class _RenewSubscriptionDialogState extends State<_RenewSubscriptionDialog> {
           _selectedPackageName,
           valueColor: _packageChanged ? AppColors.primaryBlue : null,
         ),
-        _summaryRow(
-          Icons.receipt_long,
-          _packageChanged ? 'New Monthly Bill' : 'Monthly Bill',
-          DateTimeUtils.formatCurrency(_effectiveMonthlyBill),
-          valueColor: _packageChanged ? AppColors.primaryBlue : null,
-        ),
+        if (widget.isAdmin)
+          _summaryRow(
+            Icons.receipt_long,
+            _packageChanged ? 'New Monthly Bill' : 'Monthly Bill',
+            DateTimeUtils.formatCurrency(_effectiveMonthlyBill),
+            valueColor: _packageChanged ? AppColors.primaryBlue : null,
+          ),
         _summaryRow(
           Icons.event_busy,
           'Current Expiry',

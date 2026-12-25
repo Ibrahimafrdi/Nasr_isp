@@ -19,7 +19,8 @@ class AuthHelpers {
   static bool isEmployee(UserModel user) => user.isEmployee;
 
   /// Check if user has access to admin-only routes
-  static bool canAccessAdminRoutes(UserModel user) => user.isAdmin;
+  static bool canAccessAdminRoutes(UserModel user) =>
+      user.isActive && user.isAdmin;
 
   /// Check if user can edit packages (admin only)
   static bool canEditPackages(UserModel user) => user.isAdmin;

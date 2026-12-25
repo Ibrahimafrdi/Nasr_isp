@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
 import 'package:nasr_isp/core/finance/index.dart';
 import 'package:nasr_isp/core/theme/app_theme.dart';
+import 'package:nasr_isp/core/utils/auth_helpers.dart';
 import 'package:nasr_isp/core/utils/utils.dart';
 import 'package:nasr_isp/core/utils/input_formatters.dart';
 import 'package:nasr_isp/features/auth/presentation/bloc/auth_bloc.dart';
@@ -356,7 +357,7 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
           return const Scaffold(body: Center(child: Text('Not authenticated')));
         }
 
-        if (!isEditMode && !authState.user.isAdmin) {
+        if (!AuthHelpers.canAccessAdminRoutes(authState.user)) {
           return Scaffold(
             body: Center(
               child: Column(
@@ -372,9 +373,11 @@ class _AddCustomerPageState extends State<AddCustomerPage> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Adding customers is restricted to administrators.',
-                    style: TextStyle(color: AppTheme.mediumGray),
+                  Text(
+                    isEditMode
+                        ? 'Editing customers is restricted to administrators.'
+                        : 'Adding customers is restricted to administrators.',
+                    style: const TextStyle(color: AppTheme.mediumGray),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(

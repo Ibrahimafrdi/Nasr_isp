@@ -121,12 +121,15 @@ class _AddEditComplaintDialogState extends State<AddEditComplaintDialog> {
       final now = DateTime.now();
       final existing = widget.existingComplaint;
 
-      final customerId =
-          _selectedCustomer?.id ?? existing?.customerId ?? '';
-      final customerName =
-          _selectedCustomer?.name ?? existing?.customerName ?? '';
-      final customerPhone =
-          _selectedCustomer?.phone ?? existing?.customerPhone ?? '';
+      final customerId = widget.isAdmin
+          ? (_selectedCustomer?.id ?? existing?.customerId ?? '')
+          : (existing?.customerId ?? '');
+      final customerName = widget.isAdmin
+          ? (_selectedCustomer?.name ?? existing?.customerName ?? '')
+          : (existing?.customerName ?? '');
+      final customerPhone = widget.isAdmin
+          ? (_selectedCustomer?.phone ?? existing?.customerPhone ?? '')
+          : (existing?.customerPhone ?? '');
 
       DateTime? resolvedAt;
       if (isResolvedOrClosed) {

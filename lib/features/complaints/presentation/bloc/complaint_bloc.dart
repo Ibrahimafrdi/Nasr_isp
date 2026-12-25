@@ -162,11 +162,15 @@ class DeleteComplaintEvent extends ComplaintEvent {
 
 class LoadCustomerComplaintsEvent extends ComplaintEvent {
   final String customerId;
+  final String? assignedEmployeeId;
 
-  const LoadCustomerComplaintsEvent(this.customerId);
+  const LoadCustomerComplaintsEvent(
+    this.customerId, {
+    this.assignedEmployeeId,
+  });
 
   @override
-  List<Object?> get props => [customerId];
+  List<Object?> get props => [customerId, assignedEmployeeId];
 }
 
 // States
@@ -318,7 +322,10 @@ class ComplaintBloc extends Bloc<ComplaintEvent, ComplaintState> {
   ) async {
     emit(ComplaintLoading());
     try {
-      final list = await getComplaintsByCustomer(event.customerId);
+      final list = await getComplaintsByCustomer(
+        event.customerId,
+        assignedEmployeeId: event.assignedEmployeeId,
+      );
       emit(ComplaintLoaded(list));
     } catch (e) {
       emit(ComplaintError(e.toString()));

@@ -1,6 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
+import 'package:nasr_isp/features/complaints/domain/entities/complaint_entity.dart';
+import 'package:nasr_isp/features/complaints/domain/repositories/complaint_repository.dart';
+import 'package:nasr_isp/features/complaints/domain/usecases/get_complaints.dart';
 import 'package:nasr_isp/features/customers/data/models/customer_model.dart';
 import 'package:nasr_isp/features/customers/domain/entities/customer_entity.dart';
 import 'package:nasr_isp/features/customers/domain/repositories/customer_repository.dart';
@@ -179,6 +182,37 @@ class _FakeInventoryRepository implements InventoryRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _FakeComplaintRepository implements ComplaintRepository {
+  @override
+  Future<void> createComplaint(ComplaintEntity complaint) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<ComplaintEntity>> getComplaints({
+    String? status,
+    String? priority,
+    String? type,
+    String? employeeId,
+    String? currentUserId,
+    bool isAdmin = true,
+    bool mineOnly = false,
+    String? searchQuery,
+  }) async => [];
+
+  @override
+  Future<List<ComplaintEntity>> getComplaintsByCustomer(
+    String customerId, {
+    String? assignedEmployeeId,
+  }) async => [];
+
+  @override
+  Future<void> updateComplaint(ComplaintEntity complaint) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteComplaint(String id) async => throw UnimplementedError();
+}
+
 // ── Builders ─────────────────────────────────────────────────────
 
 final _fixedNow = DateTime(2026, 7, 15);
@@ -199,6 +233,7 @@ DashboardBloc _bloc({
   );
   final getPackages = GetPackages(_FakePackageRepository(packages));
   final getStockIssues = GetStockIssues(_FakeInventoryRepository(stockIssues));
+  final getComplaints = GetComplaints(_FakeComplaintRepository());
 
   return DashboardBloc(
     getCustomers: getCustomers,

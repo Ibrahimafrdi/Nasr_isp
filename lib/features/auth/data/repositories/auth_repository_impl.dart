@@ -32,7 +32,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
       if (!userModel.isActive) {
         await _authService.signOut();
-        throw Exception('This account is inactive. Contact admin.');
+        throw Exception('Your account has been deactivated.');
       }
 
       return userModel;
@@ -53,7 +53,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
       await _authService.reloadCurrentUser();
 
-      return _authService.fetchUserProfile(firebaseUser.uid);
+      final userModel = await _authService.fetchUserProfile(firebaseUser.uid);
+      if (userModel == null || !userModel.isActive) {
+        await _authService.signOut();
+        return null;
+      }
+      return userModel;
     } catch (_) {
       return null;
     }

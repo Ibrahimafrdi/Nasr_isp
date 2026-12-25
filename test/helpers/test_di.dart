@@ -3,6 +3,14 @@ import 'package:nasr_isp/config/service_locator.dart';
 import 'package:nasr_isp/core/constants/app_constants.dart';
 import 'package:nasr_isp/features/auth/domain/repositories/auth_repository.dart';
 import 'package:nasr_isp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:nasr_isp/features/complaints/domain/entities/complaint_entity.dart';
+import 'package:nasr_isp/features/complaints/domain/repositories/complaint_repository.dart';
+import 'package:nasr_isp/features/complaints/domain/usecases/create_complaint.dart';
+import 'package:nasr_isp/features/complaints/domain/usecases/delete_complaint.dart';
+import 'package:nasr_isp/features/complaints/domain/usecases/get_complaints.dart';
+import 'package:nasr_isp/features/complaints/domain/usecases/get_complaints_by_customer.dart';
+import 'package:nasr_isp/features/complaints/domain/usecases/update_complaint.dart';
+import 'package:nasr_isp/features/complaints/presentation/bloc/complaint_bloc.dart';
 import 'package:nasr_isp/features/customers/domain/entities/customer_entity.dart';
 import 'package:nasr_isp/features/customers/domain/repositories/customer_repository.dart';
 import 'package:nasr_isp/features/customers/domain/usecases/add_customer.dart';
@@ -66,6 +74,15 @@ import 'package:nasr_isp/features/settings/domain/usecases/update_settings.dart'
 import 'package:nasr_isp/features/settings/domain/usecases/update_user_role.dart';
 import 'package:nasr_isp/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:nasr_isp/features/settings/presentation/bloc/user_management_bloc.dart';
+import 'package:nasr_isp/features/suppliers/domain/repositories/supplier_repository.dart';
+import 'package:nasr_isp/features/suppliers/domain/usecases/add_supplier.dart';
+import 'package:nasr_isp/features/suppliers/domain/usecases/add_supplier_payment.dart';
+import 'package:nasr_isp/features/suppliers/domain/usecases/cancel_purchase.dart';
+import 'package:nasr_isp/features/suppliers/domain/usecases/deactivate_supplier.dart';
+import 'package:nasr_isp/features/suppliers/domain/usecases/get_supplier_detail.dart';
+import 'package:nasr_isp/features/suppliers/domain/usecases/get_suppliers.dart';
+import 'package:nasr_isp/features/suppliers/domain/usecases/update_supplier.dart';
+import 'package:nasr_isp/features/suppliers/presentation/bloc/supplier_bloc.dart';
 import 'package:nasr_isp/shared/models/models.dart';
 
 class FakeAuthRepository implements AuthRepository {
@@ -210,12 +227,45 @@ class FakeUserManagementRepository implements UserManagementRepository {
     String email,
     String password,
     String name,
-    String role,
-  ) async {}
+    String role, {
+    String? employeeId,
+  }) async {}
   @override
   Future<void> updateUserRole(String uid, String role) async {}
   @override
+  Future<void> updateUserEmployee(String uid, String? employeeId) async {}
+  @override
   Future<void> toggleUserStatus(String uid, bool isActive) async {}
+}
+
+class FakeComplaintRepository implements ComplaintRepository {
+  @override
+  Future<void> createComplaint(ComplaintEntity complaint) async {}
+  @override
+  Future<List<ComplaintEntity>> getComplaints({
+    String? status,
+    String? priority,
+    String? type,
+    String? employeeId,
+    String? currentUserId,
+    bool isAdmin = true,
+    bool mineOnly = false,
+    String? searchQuery,
+  }) async => [];
+  @override
+  Future<List<ComplaintEntity>> getComplaintsByCustomer(
+    String customerId, {
+    String? assignedEmployeeId,
+  }) async => [];
+  @override
+  Future<void> updateComplaint(ComplaintEntity complaint) async {}
+  @override
+  Future<void> deleteComplaint(String id) async {}
+}
+
+class FakeSupplierRepository implements SupplierRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class FakeEmployeeRepository implements EmployeeRepository {
@@ -268,6 +318,8 @@ Future<void> registerFakeDependencies() async {
   final userManagementRepo = FakeUserManagementRepository();
   final employeeRepo = FakeEmployeeRepository();
   final inventoryRepo = FakeInventoryRepository();
+  final complaintRepo = FakeComplaintRepository();
+  final supplierRepo = FakeSupplierRepository();
 
   final getCustomers = GetCustomers(customerRepo);
   final addCustomer = AddCustomer(customerRepo);
@@ -310,6 +362,7 @@ Future<void> registerFakeDependencies() async {
   final addEmployee = AddEmployee(employeeRepo);
   final updateEmployee = UpdateEmployee(employeeRepo);
   final getStockIssues = GetStockIssues(inventoryRepo);
+  final getComplaints = GetComplaints(complaintRepo);
 
   final getMonthlyFinancialSummary = GetMonthlyFinancialSummary(
     getCustomers: getCustomers,
@@ -337,6 +390,7 @@ Future<void> registerFakeDependencies() async {
       getInstallations: getInstallations,
       getPackages: getPackages,
       getStockIssues: getStockIssues,
+      getComplaints: getComplaints,
       getMonthlyFinancialSummary: getMonthlyFinancialSummary,
     ),
   );
@@ -414,6 +468,26 @@ Future<void> registerFakeDependencies() async {
       createUser: createUser,
       updateUserRole: updateUserRole,
       toggleUserStatus: toggleUserStatus,
+    ),
+  );
+  getIt.registerSingleton<ComplaintBloc>(
+    ComplaintBloc(
+      getComplaints: getComplaints,
+      getComplaintsByCustomer: GetComplaintsByCustomer(complaintRepo),
+      createComplaint: CreateComplaint(complaintRepo),
+      updateComplaint: UpdateComplaint(complaintRepo),
+      deleteComplaint: DeleteComplaint(complaintRepo),
+    ),
+  );
+  getIt.registerSingleton<SupplierBloc>(
+    SupplierBloc(
+      getSuppliers: GetSuppliers(supplierRepo),
+      addSupplier: AddSupplier(supplierRepo),
+      updateSupplier: UpdateSupplier(supplierRepo),
+      deactivateSupplier: DeactivateSupplier(supplierRepo),
+      getSupplierDetail: GetSupplierDetail(supplierRepo),
+      addSupplierPayment: AddSupplierPayment(supplierRepo),
+      cancelPurchase: CancelPurchase(supplierRepo),
     ),
   );
 }
